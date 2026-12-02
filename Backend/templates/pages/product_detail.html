@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}KaYa — {{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 md:px-12 py-12">
+  <!-- Breadcrumbs -->
+  <nav class="flex items-center gap-2 text-xs text-stone-400 font-semibold mb-8">
+    <a href="{% url 'frontend:home' %}" class="hover:text-primary transition-colors">Home</a>
+    <span>/</span>
+    <a href="{% url 'frontend:products' %}" class="hover:text-primary transition-colors">Products</a>
+    <span>/</span>
+    <span class="text-primary truncate max-w-[200px]">{{ product.name }}</span>
+  </nav>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+    <!-- Left: Product Imagery -->
+    <div class="lg:col-span-7 space-y-4">
+      <div class="aspect-[4/3] rounded-[2.5rem] overflow-hidden bg-stone-100 dark:bg-stone-900 border border-stone-100 dark:border-stone-900 whisper-shadow relative">
+        <span class="absolute top-6 left-6 z-10 px-4 py-1.5 bg-white/95 dark:bg-stone-900/95 text-stone-900 dark:text-white rounded-full font-label-sm text-[10px] uppercase tracking-wider font-bold shadow-md flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[14px] text-emerald-700">
+            {% if product.category == 'Lighting' %}light_mode{% elif product.category == 'Wall Decor' %}imagesmode{% elif product.category == 'Soft Furnishings' %}weekend{% elif product.category == 'Decorative Accents' %}potted_plant{% elif product.category == 'Rugs & Mats' %}crop_square{% else %}auto_awesome{% endif %}
+          </span>
+          {{ product.category|default:"Wall Décor" }}
+        </span>
+
+        <img
+          src="{{ product.image_path|default:'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80' }}"
+          alt="{{ product.name }}"
+          class="w-full h-full object-cover"
+          onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80';"
+        />
+
+        {% if not product.in_stock %}
+          <div class="absolute inset-0 bg-stone-900/40 backdrop-blur-[2px] z-20 flex items-center justify-center">
+            <span class="px-6 py-2.5 border border-white/20 bg-white/10 backdrop-blur-md text-white font-label-sm text-xs uppercase tracking-[0.2em] rounded-md shadow-lg">
+              Crafting Soon (Out of Stock)
+            </span>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Right: Product Specifications & Actions -->
+    <div class="lg:col-span-5 bg-white dark:bg-stone-950 p-8 md:p-10 rounded-[2.5rem] whisper-shadow border border-stone-100 dark:border-stone-900 space-y-6">
+      <div>
+        <div class="flex justify-between items-start mb-2">
+          <span class="text-xs uppercase tracking-widest font-bold text-stone-400">Atelier Selection</span>
+          {% if product.in_stock %}
+            <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-500/10 px-2.5 py-1 rounded-full">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> In Stock
+            </span>
+          {% else %}
+            <span class="inline-flex items-center gap-1 text-[10px] font-bold text-rose-700 bg-rose-500/10 px-2.5 py-1 rounded-full">
+              <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span> Out of Stock
+            </span>
+          {% endif %}
+        </div>
+        <h1 class="font-display-xl text-3xl md:text-4xl text-primary font-bold leading-tight">{{ product.name }}</h1>
+        <div class="mt-4 flex items-baseline gap-3">
+          <span class="text-3xl font-extrabold text-emerald-900 dark:text-white">
+            ₹{{ product.base_price|floatformat:2 }}
+          </span>
+          <span class="text-xs text-stone-400 font-semibold">Taxes Included · Free Shipping</span>
+        </div>
+      </div>
+
+      <p class="font-body-md text-stone-500 leading-relaxed text-sm">
+        {{ product.description }}
+      </p>
+
+      <!-- Specifications Table -->
+      <div class="border-y border-stone-100 dark:border-stone-800 py-5 space-y-3.5 text-xs">
+        <div class="flex justify-between">
+          <span class="text-stone-400">Category</span>
+          <span class="font-semibold text-primary">{{ product.category }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-stone-400">Materials</span>
+          <span class="font-semibold text-primary">
+            {% if product.category == 'Lighting' %}Handmade Ceramic &amp; Brass Accents{% elif product.category == 'Wall Decor' %}Archival Cotton Rag &amp; Solid Oak{% elif product.category == 'Soft Furnishings' %}Organic Belgian Flax Linen{% elif product.category == 'Decorative Accents' %}Hand-thrown Stoneware{% elif product.category == 'Rugs & Mats' %}Hand-braided Natural Jute Fiber{% else %}Bespoke Masterpiece Material{% endif %}
+          </span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-stone-400">Handcraft Duration</span>
+          <span class="font-semibold text-primary">3–5 Business Days</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-stone-400">AI Personalisation</span>
+          <span class="font-bold text-emerald-700 dark:text-emerald-400">Available in Studio</span>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="space-y-3 pt-2">
+        {% if product.in_stock %}
+          {% if not user.is_authenticated or not user.is_admin %}
+            <button
+              type="button"
+              onclick="window.kayaCart && window.kayaCart.addItem('{{ product.id }}', '{{ product.name|escapejs }}', '{{ product.base_price }}', '{{ product.category|escapejs }}', '{{ product.image_path|escapejs }}')"
+              class="w-full bg-primary dark:bg-white text-white dark:text-stone-950 py-4 rounded-xl font-bold text-xs uppercase tracking-wider hover:opacity-90 dark:hover:bg-stone-200 transition-all flex items-center justify-center gap-2 shadow-lg cursor-pointer"
+            >
+              <span class="material-symbols-outlined text-[18px]">shopping_bag</span>
+              Add to Shopping Bag
+            </button>
+          {% endif %}
+          <a
+            href="{% url 'frontend:customize_product' product.id %}"
+            class="w-full bg-emerald-950 dark:bg-white text-white dark:text-stone-950 py-4 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-emerald-900 dark:hover:bg-stone-200 transition-all flex items-center justify-center gap-2 shadow-md"
+          >
+            <span class="material-symbols-outlined text-[18px]">brush</span>
+            Personalise in Design Studio
+          </a>
+        {% else %}
+          <button
+            type="button"
+            disabled
+            class="w-full bg-stone-200 dark:bg-stone-900 text-stone-400 py-4 rounded-xl font-bold text-xs cursor-not-allowed opacity-60 flex items-center justify-center gap-2"
+          >
+            <span class="material-symbols-outlined text-[18px]">block</span>
+            Temporarily Out of Stock
+          </button>
+        {% endif %}
+      </div>
+
+      <!-- Assurance Badges -->
+      <div class="grid grid-cols-3 gap-3 pt-4 text-center text-[10px] text-stone-400 font-semibold border-t border-stone-100 dark:border-stone-800">
+        <div>
+          <span class="material-symbols-outlined text-emerald-700 text-[20px] block mb-1">local_shipping</span>
+          Free White Glove Delivery
+        </div>
+        <div>
+          <span class="material-symbols-outlined text-emerald-700 text-[20px] block mb-1">verified</span>
+          Authentic Artisan Craft
+        </div>
+        <div>
+          <span class="material-symbols-outlined text-emerald-700 text-[20px] block mb-1">psychology</span>
+          AI Color Coordinated
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

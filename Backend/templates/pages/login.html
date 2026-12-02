@@ -1,0 +1,526 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sign In | KaYa Bespoke Home Décor{% endblock %}
+
+{% block content %}
+<div
+  class="min-h-[80vh] flex items-center justify-center relative py-20 bg-stone-900"
+  style="background-image: url('https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=2000&q=80'); background-size: cover; background-position: center;"
+>
+  <div class="absolute inset-0 bg-black/40 backdrop-blur-[2px]"></div>
+
+  <div class="relative w-full max-w-md mx-auto px-6">
+    <div class="bg-white/10 backdrop-blur-xl p-10 rounded-3xl shadow-2xl border border-white/20">
+      <div class="text-center mb-8">
+        <h2 class="font-headline-lg text-white text-3xl mb-2">Welcome Back</h2>
+        <p class="text-white/80 font-body-md">Sign in to continue your journey.</p>
+      </div>
+
+      <form method="POST" id="loginForm" class="space-y-6">
+        {% csrf_token %}
+        <input type="hidden" name="redirect" value="{{ redirect_url }}" />
+
+        <div>
+          <label class="block font-label-sm text-white/90 mb-2 uppercase tracking-widest text-xs">
+            Email Address
+          </label>
+          <input
+            type="email"
+            id="loginEmail"
+            name="email"
+            value="{{ email }}"
+            class="w-full bg-white/20 border {% if errors.email %}border-rose-400{% else %}border-white/10{% endif %} px-5 py-4 rounded-xl focus:outline-none focus:border-white/50 focus:ring-1 focus:ring-white/50 transition-colors text-white placeholder-white/50"
+            placeholder="Enter your email"
+            required
+            autofocus
+          />
+          {% if errors.email %}
+            <span class="text-xs text-rose-300 mt-1 block font-semibold">{{ errors.email }}</span>
+          {% endif %}
+        </div>
+
+        <div>
+          <label class="block font-label-sm text-white/90 mb-2 uppercase tracking-widest text-xs">
+            Password
+          </label>
+          <div class="relative">
+            <input
+              type="password"
+              id="loginPassword"
+              name="password"
+              class="w-full bg-white/20 border {% if errors.password %}border-rose-400{% else %}border-white/10{% endif %} pl-5 pr-12 py-4 rounded-xl focus:outline-none focus:border-white/50 focus:ring-1 focus:ring-white/50 transition-colors text-white placeholder-white/50"
+              placeholder="Enter your password"
+              required
+            />
+            <button
+              type="button"
+              id="btnToggleLoginPw"
+              class="absolute right-4 top-1/2 -translate-y-1/2 text-white/60 hover:text-white transition-colors flex items-center justify-center cursor-pointer"
+            >
+              <span id="loginPwEyeIcon" class="material-symbols-outlined text-[20px]">visibility</span>
+            </button>
+          </div>
+          {% if errors.password %}
+            <span class="text-xs text-rose-300 mt-1 block font-semibold">{{ errors.password }}</span>
+          {% endif %}
+        </div>
+
+        <div class="flex items-center justify-between">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              id="rememberMe"
+              name="remember"
+              class="rounded border-white/20 bg-white/10 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-0"
+            />
+            <span class="text-sm text-white/90">Remember me</span>
+          </label>
+          <button
+            type="button"
+            id="btnOpenForgotModal"
+            class="text-sm text-white hover:text-emerald-300 font-semibold transition-colors underline-offset-4 hover:underline cursor-pointer"
+          >
+            Forgot Password?
+          </button>
+        </div>
+
+        <button
+          type="submit"
+          id="btnLoginSubmit"
+          class="w-full bg-emerald-900 text-white px-6 py-4 rounded-xl font-semibold hover:bg-emerald-800 shadow-[0_0_20px_rgba(6,78,59,0.4)] transition-all flex justify-center items-center gap-2 cursor-pointer disabled:opacity-50"
+        >
+          <span>Sign In</span>
+          <span class="material-symbols-outlined text-[20px]">login</span>
+        </button>
+      </form>
+
+      <p class="text-center mt-8 text-white/80 text-sm">
+        Don't have an account?
+        <a href="{% url 'frontend:register' %}" class="text-white font-semibold hover:text-emerald-300 transition-colors">
+          Sign up for free
+        </a>
+      </p>
+    </div>
+  </div>
+
+  <!-- LUXURY FORGOT PASSWORD MODAL (Brevo OTP Integration) -->
+  <div id="forgotPasswordModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div class="w-full max-w-md bg-stone-900/95 text-stone-100 rounded-3xl p-6 sm:p-8 border border-white/20 shadow-2xl space-y-6 relative">
+      <button
+        type="button"
+        id="btnCloseForgotModal"
+        class="absolute top-5 right-5 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-stone-400 hover:text-white transition-colors cursor-pointer"
+        aria-label="Close modal"
+      >
+        <span class="material-symbols-outlined text-[20px]">close</span>
+      </button>
+
+      <!-- Step 1: Request OTP -->
+      <div id="forgotStepRequest" class="space-y-5">
+        <div class="space-y-1.5 text-center sm:text-left">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mb-3">
+            <span class="material-symbols-outlined text-[26px]">mark_email_read</span>
+          </div>
+          <h3 class="text-2xl font-bold font-serif text-white">Reset Password</h3>
+          <p class="text-xs text-stone-400 leading-relaxed">
+            Enter your registered email address and we'll send a 6-digit verification code to reset your password.
+          </p>
+        </div>
+
+        <form id="forgotRequestForm" class="space-y-4">
+          <div>
+            <label class="block text-[10px] uppercase font-bold tracking-wider text-stone-400 mb-1.5">
+              Email Address
+            </label>
+            <input
+              type="email"
+              id="forgotReqEmail"
+              required
+              placeholder="e.g. yourname@example.com"
+              class="w-full px-4 py-3 rounded-xl border border-white/10 bg-white/5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono"
+            />
+          </div>
+
+          <div id="forgotReqError" class="hidden text-xs text-rose-400 font-semibold p-3 bg-rose-500/10 border border-rose-500/20 rounded-xl"></div>
+
+          <button
+            type="submit"
+            id="btnSendOtp"
+            class="w-full bg-emerald-700 hover:bg-emerald-600 text-white py-3.5 rounded-xl font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+          >
+            <span>Send Verification Code</span>
+            <span class="material-symbols-outlined text-[18px]">send</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Step 2: Verify OTP -->
+      <div id="forgotStepVerify" class="hidden space-y-5">
+        <div class="space-y-1.5 text-center sm:text-left">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mb-3">
+            <span class="material-symbols-outlined text-[26px]">pin</span>
+          </div>
+          <h3 class="text-2xl font-bold font-serif text-white">Verify Code</h3>
+          <p class="text-xs text-stone-400 leading-relaxed">
+            Enter the 6-digit code sent to <span id="forgotTargetEmail" class="text-emerald-400 font-mono"></span>.
+          </p>
+        </div>
+
+        <form id="forgotVerifyForm" class="space-y-4">
+          <div>
+            <label class="block text-[10px] uppercase font-bold tracking-wider text-stone-400 mb-1.5">
+              6-Digit Code
+            </label>
+            <input
+              type="text"
+              id="forgotOtpInput"
+              required
+              maxlength="6"
+              pattern="[0-9]{6}"
+              placeholder="123456"
+              class="w-full px-4 py-3 rounded-xl border border-white/10 bg-white/5 text-white text-center text-xl tracking-[0.5em] focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono font-bold"
+            />
+          </div>
+
+          <div id="forgotVerifyError" class="hidden text-xs text-rose-400 font-semibold p-3 bg-rose-500/10 border border-rose-500/20 rounded-xl"></div>
+
+          <button
+            type="submit"
+            id="btnVerifyOtp"
+            class="w-full bg-emerald-700 hover:bg-emerald-600 text-white py-3.5 rounded-xl font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+          >
+            <span>Verify Code</span>
+            <span class="material-symbols-outlined text-[18px]">verified</span>
+          </button>
+
+          <div class="text-center pt-1">
+            <button
+              type="button"
+              id="btnResendOtp"
+              class="text-xs text-stone-400 hover:text-white transition-colors cursor-pointer"
+            >
+              Didn't receive the code? Resend
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Step 3: Set New Password -->
+      <div id="forgotStepReset" class="hidden space-y-5">
+        <div class="space-y-1.5 text-center sm:text-left">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mb-3">
+            <span class="material-symbols-outlined text-[26px]">lock_reset</span>
+          </div>
+          <h3 class="text-2xl font-bold font-serif text-white">Create New Password</h3>
+          <p class="text-xs text-stone-400 leading-relaxed">
+            Choose a strong password with at least 8 characters.
+          </p>
+        </div>
+
+        <form id="forgotResetForm" class="space-y-4">
+          <div>
+            <label class="block text-[10px] uppercase font-bold tracking-wider text-stone-400 mb-1.5">
+              New Password
+            </label>
+            <input
+              type="password"
+              id="forgotNewPw"
+              required
+              minlength="8"
+              placeholder="At least 8 characters"
+              class="w-full px-4 py-3 rounded-xl border border-white/10 bg-white/5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono"
+            />
+          </div>
+
+          <div>
+            <label class="block text-[10px] uppercase font-bold tracking-wider text-stone-400 mb-1.5">
+              Confirm New Password
+            </label>
+            <input
+              type="password"
+              id="forgotConfirmPw"
+              required
+              minlength="8"
+              placeholder="Confirm new password"
+              class="w-full px-4 py-3 rounded-xl border border-white/10 bg-white/5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono"
+            />
+          </div>
+
+          <div id="forgotResetError" class="hidden text-xs text-rose-400 font-semibold p-3 bg-rose-500/10 border border-rose-500/20 rounded-xl"></div>
+
+          <button
+            type="submit"
+            id="btnResetPwSubmit"
+            class="w-full bg-emerald-700 hover:bg-emerald-600 text-white py-3.5 rounded-xl font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+          >
+            <span>Reset Password</span>
+            <span class="material-symbols-outlined text-[18px]">check</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Step 4: Success -->
+      <div id="forgotStepSuccess" class="hidden text-center space-y-5 py-4">
+        <div class="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
+          <span class="material-symbols-outlined text-[36px]">task_alt</span>
+        </div>
+        <div class="space-y-1">
+          <h3 class="text-2xl font-bold font-serif text-white">Password Updated</h3>
+          <p class="text-xs text-stone-400 leading-relaxed max-w-xs mx-auto">
+            Your password has been successfully reset. You can now sign in with your new credentials.
+          </p>
+        </div>
+        <button
+          type="button"
+          id="btnSignInNow"
+          class="w-full bg-emerald-700 hover:bg-emerald-600 text-white py-3.5 rounded-xl font-bold text-sm shadow-md transition-all cursor-pointer"
+        >
+          Sign In Now
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    // Password visibility toggle for main login
+    const loginPwInput = document.getElementById('loginPassword');
+    const btnToggleLoginPw = document.getElementById('btnToggleLoginPw');
+    const loginPwEyeIcon = document.getElementById('loginPwEyeIcon');
+
+    if (btnToggleLoginPw && loginPwInput) {
+      btnToggleLoginPw.addEventListener('click', function () {
+        const isPw = loginPwInput.type === 'password';
+        loginPwInput.type = isPw ? 'text' : 'password';
+        if (loginPwEyeIcon) loginPwEyeIcon.textContent = isPw ? 'visibility_off' : 'visibility';
+      });
+    }
+
+    // Modal elements
+    const forgotModal = document.getElementById('forgotPasswordModal');
+    const btnOpenForgot = document.getElementById('btnOpenForgotModal');
+    const btnCloseForgot = document.getElementById('btnCloseForgotModal');
+
+    const stepRequest = document.getElementById('forgotStepRequest');
+    const stepVerify = document.getElementById('forgotStepVerify');
+    const stepReset = document.getElementById('forgotStepReset');
+    const stepSuccess = document.getElementById('forgotStepSuccess');
+
+    const reqEmailInput = document.getElementById('forgotReqEmail');
+    const targetEmailSpan = document.getElementById('forgotTargetEmail');
+    const otpInput = document.getElementById('forgotOtpInput');
+    const newPwInput = document.getElementById('forgotNewPw');
+    const confirmPwInput = document.getElementById('forgotConfirmPw');
+
+    const reqError = document.getElementById('forgotReqError');
+    const verifyError = document.getElementById('forgotVerifyError');
+    const resetError = document.getElementById('forgotResetError');
+
+    let currentForgotEmail = '';
+
+    function showStep(step) {
+      stepRequest.classList.add('hidden');
+      stepVerify.classList.add('hidden');
+      stepReset.classList.add('hidden');
+      stepSuccess.classList.add('hidden');
+
+      if (step === 'request') stepRequest.classList.remove('hidden');
+      if (step === 'verify') stepVerify.classList.remove('hidden');
+      if (step === 'reset') stepReset.classList.remove('hidden');
+      if (step === 'success') stepSuccess.classList.remove('hidden');
+    }
+
+    function openModal() {
+      const email = document.getElementById('loginEmail')?.value.trim() || '';
+      if (reqEmailInput) reqEmailInput.value = email;
+      showStep('request');
+      if (reqError) reqError.classList.add('hidden');
+      if (verifyError) verifyError.classList.add('hidden');
+      if (resetError) resetError.classList.add('hidden');
+      if (forgotModal) forgotModal.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      if (forgotModal) forgotModal.classList.add('hidden');
+    }
+
+    if (btnOpenForgot) btnOpenForgot.addEventListener('click', openModal);
+    if (btnCloseForgot) btnCloseForgot.addEventListener('click', closeModal);
+
+    // Initial check for query param ?mode=forgot
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('mode') === 'forgot' || params.get('forgot') === 'true') {
+      openModal();
+    }
+
+    // Step 1: Request OTP
+    const reqForm = document.getElementById('forgotRequestForm');
+    if (reqForm) {
+      reqForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const email = reqEmailInput.value.trim();
+        if (!email) return;
+
+        currentForgotEmail = email;
+        const btn = document.getElementById('btnSendOtp');
+        if (btn) btn.disabled = true;
+        if (reqError) reqError.classList.add('hidden');
+
+        try {
+          const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+          const res = await fetch('/api/auth/forgot-password', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': csrfToken
+            },
+            body: JSON.stringify({ email })
+          });
+          const data = await res.json();
+
+          if (!res.ok || !data.success) {
+            throw new Error(data.message || 'Failed to send verification code.');
+          }
+
+          if (targetEmailSpan) targetEmailSpan.textContent = email;
+          showStep('verify');
+          window.kayaToast.show(data.message || 'Verification code sent to your email.', 'success');
+        } catch (err) {
+          if (reqError) {
+            reqError.textContent = err.message;
+            reqError.classList.remove('hidden');
+          }
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      });
+    }
+
+    // Step 2: Verify OTP
+    const verifyForm = document.getElementById('forgotVerifyForm');
+    if (verifyForm) {
+      verifyForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const otp = otpInput.value.trim();
+        if (!otp || otp.length !== 6) {
+          if (verifyError) {
+            verifyError.textContent = 'Please enter the full 6-digit verification code.';
+            verifyError.classList.remove('hidden');
+          }
+          return;
+        }
+
+        const btn = document.getElementById('btnVerifyOtp');
+        if (btn) btn.disabled = true;
+        if (verifyError) verifyError.classList.add('hidden');
+
+        try {
+          const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+          const res = await fetch('/api/auth/verify-reset-otp', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': csrfToken
+            },
+            body: JSON.stringify({ email: currentForgotEmail, otp })
+          });
+          const data = await res.json();
+
+          if (!res.ok || !data.success) {
+            throw new Error(data.message || 'Invalid or expired verification code.');
+          }
+
+          showStep('reset');
+        } catch (err) {
+          if (verifyError) {
+            verifyError.textContent = err.message;
+            verifyError.classList.remove('hidden');
+          }
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      });
+    }
+
+    // Step 3: Reset Password
+    const resetForm = document.getElementById('forgotResetForm');
+    if (resetForm) {
+      resetForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const newPw = newPwInput.value;
+        const confirmPw = confirmPwInput.value;
+        const otp = otpInput.value.trim();
+
+        if (newPw.length < 8) {
+          if (resetError) {
+            resetError.textContent = 'New password must be at least 8 characters long.';
+            resetError.classList.remove('hidden');
+          }
+          return;
+        }
+        if (newPw !== confirmPw) {
+          if (resetError) {
+            resetError.textContent = 'New password and confirm password do not match.';
+            resetError.classList.remove('hidden');
+          }
+          return;
+        }
+
+        const btn = document.getElementById('btnResetPwSubmit');
+        if (btn) btn.disabled = true;
+        if (resetError) resetError.classList.add('hidden');
+
+        try {
+          const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+          const res = await fetch('/api/auth/reset-password', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': csrfToken
+            },
+            body: JSON.stringify({
+              email: currentForgotEmail,
+              otp,
+              new_password: newPw,
+              confirm_password: confirmPw
+            })
+          });
+          const data = await res.json();
+
+          if (!res.ok || !data.success) {
+            throw new Error(data.message || 'Failed to reset password.');
+          }
+
+          showStep('success');
+        } catch (err) {
+          if (resetError) {
+            resetError.textContent = err.message;
+            resetError.classList.remove('hidden');
+          }
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      });
+    }
+
+    // Step 4: Sign In Now
+    const btnSignInNow = document.getElementById('btnSignInNow');
+    if (btnSignInNow) {
+      btnSignInNow.addEventListener('click', function () {
+        closeModal();
+        const mainEmail = document.getElementById('loginEmail');
+        if (mainEmail) mainEmail.value = currentForgotEmail;
+        const mainPw = document.getElementById('loginPassword');
+        if (mainPw) {
+          mainPw.value = '';
+          mainPw.focus();
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

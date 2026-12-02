@@ -1,0 +1,66 @@
+{% load static %}
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token }}" />
+  <title>{% block title %}KaYa — The Art of Living Well{% endblock %}</title>
+
+  <!-- Early Theme Detection Script (Eliminates Flash of Unstyled Content) -->
+  <script>
+    (function() {
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+        document.documentElement.classList.remove('light');
+      } else {
+        document.documentElement.classList.add('light');
+        document.documentElement.classList.remove('dark');
+      }
+    })();
+  </script>
+
+  <!-- Typography & Material Symbols Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+  <!-- Master Compiled Tailwind & Luxury Architectural Styling -->
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}" />
+  <link rel="shortcut icon" href="{% static 'favicon.ico' %}" />
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-background text-on-background font-body-md transition-colors duration-500">
+  <div id="app" class="relative min-h-screen flex flex-col">
+    <!-- Interactive Tactile Pull-chain Theme Switch -->
+    {% include 'partials/theme_pull_chain.html' %}
+
+    <!-- Top Fixed Navigation Bar -->
+    {% include 'partials/navbar.html' %}
+
+    <!-- Floating Toast & Flash Notifications -->
+    {% include 'partials/notifications.html' %}
+
+    <!-- Slide-over Cart Drawer -->
+    {% include 'partials/cart_drawer.html' %}
+
+    <!-- Main Content Injection -->
+    <main class="min-h-screen pt-20 flex-1">
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- Global Luxury Footer -->
+    {% include 'partials/footer.html' %}
+
+    <!-- KaYa Concierge Chatbot -->
+    {% include 'partials/concierge.html' %}
+  </div>
+
+  <!-- Core JavaScript Libraries -->
+  <script src="{% static 'js/kaya-core.js' %}"></script>
+  <script src="{% static 'js/cart.js' %}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

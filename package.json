@@ -1,0 +1,13 @@
+{
+    "name": "kaya-django-sqlite",
+    "version": "3.0.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "start": "python Backend/manage.py runserver 0.0.0.0:5000",
+        "dev": "python Backend/manage.py runserver 0.0.0.0:5000",
+        "server": "python Backend/manage.py runserver 0.0.0.0:5000",
+        "migrate": "python Backend/manage.py migrate",
+        "test:api": "python Backend/scripts/verify_all_endpoints.py"
+    }
+}

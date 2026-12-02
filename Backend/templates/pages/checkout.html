@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout | KaYa Bespoke Home Décor{% endblock %}
+
+{% block content %}
+<div class="min-h-[60vh] flex flex-col items-center justify-center p-6 text-center">
+  <span class="material-symbols-outlined text-4xl text-emerald-800 dark:text-white animate-spin mb-4">progress_activity</span>
+  <h2 class="text-xl font-bold text-primary">Redirecting to Secure Checkout...</h2>
+  <p class="text-sm text-stone-500 mt-2">Preparing your bespoke curation ledger.</p>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  window.location.replace("{% url 'frontend:cart' %}?checkout=true");
+</script>
+{% endblock %}

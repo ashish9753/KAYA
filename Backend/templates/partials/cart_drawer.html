@@ -1,0 +1,40 @@
+<!-- Slide-over Cart Drawer -->
+<div id="cartDrawer" class="hidden fixed inset-0 z-50 overflow-hidden" aria-labelledby="slide-over-title" role="dialog" aria-modal="true">
+  <div class="absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity" onclick="window.kayaCart && window.kayaCart.closeDrawer()"></div>
+  <div class="fixed inset-y-0 right-0 max-w-full flex pl-10">
+    <div class="w-screen max-w-md bg-white dark:bg-stone-950 shadow-2xl border-l border-stone-200 dark:border-stone-800 flex flex-col">
+      <!-- Drawer Header -->
+      <div class="p-6 border-b border-stone-100 dark:border-stone-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-emerald-800 dark:text-white">shopping_bag</span>
+          <h2 class="font-headline-md text-lg text-primary">Your Shopping Bag</h2>
+        </div>
+        <button type="button" onclick="window.kayaCart && window.kayaCart.closeDrawer()" class="p-2 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 transition-colors">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <!-- Drawer Items List -->
+      <div id="drawerCartItems" class="flex-1 overflow-y-auto p-6 space-y-4">
+        <!-- Injected via JavaScript -->
+      </div>
+
+      <!-- Drawer Footer -->
+      <div class="p-6 border-t border-stone-100 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-900/50 space-y-4">
+        <div class="flex justify-between items-center text-sm font-semibold">
+          <span class="text-stone-500">Subtotal</span>
+          <span id="drawerCartSubtotal" class="text-primary font-bold">₹0.00</span>
+        </div>
+        <p class="text-[11px] text-stone-400">Taxes and shipping calculated at checkout.</p>
+        <div class="grid grid-cols-2 gap-3">
+          <a href="{% url 'frontend:cart' %}" class="py-3 text-center rounded-xl border border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-300 font-bold text-xs hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors">
+            View Bag
+          </a>
+          <a href="{% url 'frontend:cart' %}?checkout=true" class="py-3 text-center rounded-xl bg-primary dark:bg-white text-white dark:text-stone-950 font-bold text-xs hover:opacity-90 dark:hover:bg-stone-200 transition-all shadow-md">
+            Checkout
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

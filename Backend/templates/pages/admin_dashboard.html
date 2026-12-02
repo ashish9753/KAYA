@@ -1,0 +1,941 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Control Panel | KaYa Bespoke Living{% endblock %}
+
+{% block content %}
+<div class="min-h-screen relative overflow-x-hidden bg-background text-on-background font-body-md transition-colors duration-500">
+  <!-- Atmospheric Luxury Glows -->
+  <div class="absolute top-0 right-0 w-[550px] h-[550px] bg-gradient-to-br from-stone-500/5 via-white/5 to-transparent rounded-full blur-3xl pointer-events-none"></div>
+  <div class="absolute top-1/3 left-0 w-[450px] h-[450px] bg-gradient-to-tr from-emerald-900/5 to-transparent rounded-full blur-3xl pointer-events-none"></div>
+
+  <!-- Main Content Container -->
+  <div class="max-w-7xl mx-auto px-6 md:px-12 py-10 min-h-screen relative z-10">
+    <!-- Header Area -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-6">
+      <div>
+        <h1 class="font-display-xl text-4xl md:text-5xl text-emerald-950 dark:text-white leading-tight font-extrabold tracking-tight">
+          Admin Dashboard
+        </h1>
+        <p class="font-body-md text-stone-500 max-w-xl leading-relaxed mt-2">
+          A unified administrative interface to analyze user acquisitions, catalog curation, and premium order conversions.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <a
+          href="{% url 'frontend:home' %}"
+          class="px-5 py-3 rounded-full bg-emerald-950 dark:bg-white text-white dark:text-stone-950 font-semibold text-sm hover:opacity-90 dark:hover:bg-stone-200 transition-all flex items-center gap-2 shadow-md cursor-pointer"
+        >
+          <span class="material-symbols-outlined text-[18px]">open_in_new</span>
+          View Live Showroom
+        </a>
+      </div>
+    </div>
+
+    <!-- Telemetry Metrics Grid (3 Cards) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+      <!-- Card 1: Total Clientele -->
+      <div
+        id="cardUsers"
+        class="bg-white/80 dark:bg-stone-950/80 backdrop-blur-md rounded-[2rem] p-6 shadow-sm border border-stone-100 dark:border-stone-900 transition-all hover:-translate-y-1 hover:shadow-lg group cursor-pointer"
+      >
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-xs font-bold uppercase tracking-widest text-stone-400">Total Clientele</span>
+          <span class="w-10 h-10 rounded-full bg-stone-100 dark:bg-white/10 text-stone-800 dark:text-white flex items-center justify-center group-hover:scale-110 transition-transform border border-stone-200 dark:border-white/20">
+            <span class="material-symbols-outlined text-[20px]">group</span>
+          </span>
+        </div>
+        <h3 class="text-3xl font-extrabold text-stone-900 dark:text-stone-100">{{ stats.total_users|default:0 }}</h3>
+        <p class="text-xs text-stone-500 mt-1 flex items-center gap-1">
+          <span class="inline-block w-2 h-2 rounded-full bg-stone-900 dark:bg-white"></span>
+          {{ stats.total_admins|default:0 }} administrators active
+        </p>
+      </div>
+
+      <!-- Card 2: Total Orders -->
+      <div
+        id="cardOrders"
+        class="bg-white/80 dark:bg-stone-950/80 backdrop-blur-md rounded-[2rem] p-6 shadow-sm border border-stone-100 dark:border-stone-900 transition-all hover:-translate-y-1 hover:shadow-lg group cursor-pointer"
+      >
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-xs font-bold uppercase tracking-widest text-stone-400">Total Orders</span>
+          <span class="w-10 h-10 rounded-full bg-stone-100 dark:bg-white/10 text-stone-800 dark:text-white flex items-center justify-center group-hover:scale-110 transition-transform border border-stone-200 dark:border-white/20">
+            <span class="material-symbols-outlined text-[20px]">receipt_long</span>
+          </span>
+        </div>
+        <h3 class="text-3xl font-extrabold text-stone-900 dark:text-stone-100">{{ stats.total_orders|default:0 }}</h3>
+        <p class="text-xs text-stone-500 mt-1">
+          Gross Volume • {{ stats.total_designs|default:0 }} Bespoke Designs
+        </p>
+      </div>
+
+      <!-- Card 3: Total Revenue -->
+      <div class="bg-white/80 dark:bg-stone-950/80 backdrop-blur-md rounded-[2rem] p-6 shadow-sm border border-stone-100 dark:border-stone-900 transition-all hover:-translate-y-1 hover:shadow-lg group">
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-xs font-bold uppercase tracking-widest text-stone-400">Total Revenue</span>
+          <span class="w-10 h-10 rounded-full bg-stone-100 dark:bg-white/10 text-stone-800 dark:text-white flex items-center justify-center group-hover:scale-110 transition-transform border border-stone-200 dark:border-white/20">
+            <span class="material-symbols-outlined text-[20px]">payments</span>
+          </span>
+        </div>
+        <h3 class="text-3xl font-extrabold text-stone-900 dark:text-stone-100">
+          ₹{{ stats.total_revenue|floatformat:2 }}
+        </h3>
+        <p class="text-xs text-stone-500 mt-1">
+          Gross: ₹{{ stats.gross_revenue|floatformat:2 }}
+        </p>
+      </div>
+    </div>
+
+    <!-- Tab Selection Buttons -->
+    <div class="flex gap-2 sm:gap-4 border-b border-stone-200 dark:border-stone-800 mb-8 overflow-x-auto pb-1">
+      <button
+        type="button"
+        id="tabBtnUsers"
+        class="tab-btn pb-4 px-3 text-sm font-bold flex items-center gap-2 border-b-2 transition-all whitespace-nowrap border-emerald-950 text-emerald-950 dark:border-white dark:text-white cursor-pointer"
+        data-tab="users"
+      >
+        <span class="material-symbols-outlined text-[18px]">group</span>
+        Clientele Directory ({{ users|length }})
+      </button>
+
+      <button
+        type="button"
+        id="tabBtnOrders"
+        class="tab-btn pb-4 px-3 text-sm font-bold flex items-center gap-2 border-b-2 transition-all whitespace-nowrap border-transparent text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 cursor-pointer"
+        data-tab="orders"
+      >
+        <span class="material-symbols-outlined text-[18px]">payments</span>
+        Orders &amp; Transactions ({{ orders|length }})
+      </button>
+
+      <button
+        type="button"
+        id="tabBtnProducts"
+        class="tab-btn pb-4 px-3 text-sm font-bold flex items-center gap-2 border-b-2 transition-all whitespace-nowrap border-transparent text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 cursor-pointer"
+        data-tab="products"
+      >
+        <span class="material-symbols-outlined text-[18px]">inventory_2</span>
+        Products Curation ({{ products|length }})
+      </button>
+    </div>
+
+    <!-- TAB 1: CLIENTELE DIRECTORY -->
+    <div id="tabContentUsers" class="space-y-6">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-stone-950 p-4 rounded-2xl border border-stone-100 dark:border-stone-900 shadow-sm">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold uppercase text-stone-400 mr-1">Role:</span>
+          <button type="button" data-role="all" class="user-role-btn px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all bg-emerald-950 text-white dark:bg-white dark:text-stone-950 shadow-sm cursor-pointer">all</button>
+          <button type="button" data-role="admin" class="user-role-btn px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all bg-stone-100 dark:bg-stone-900 text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 cursor-pointer">admin</button>
+          <button type="button" data-role="customer" class="user-role-btn px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all bg-stone-100 dark:bg-stone-900 text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 cursor-pointer">customer</button>
+        </div>
+
+        <div class="flex items-center gap-3 w-full sm:w-auto">
+          <button
+            type="button"
+            onclick="window.location.reload();"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border border-stone-200 dark:border-white/20 bg-stone-100 hover:bg-stone-200 dark:bg-white/10 dark:hover:bg-white/20 text-stone-800 dark:text-white transition-all shadow-xs cursor-pointer whitespace-nowrap"
+            title="Refresh clientele directory"
+          >
+            <span class="material-symbols-outlined text-[16px] text-stone-700 dark:text-white">refresh</span>
+            Refresh Clientele
+          </button>
+
+          <div class="relative w-full sm:w-64">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-[18px]">search</span>
+            <input
+              type="text"
+              id="userSearchInput"
+              placeholder="Search clientele..."
+              class="w-full pl-9 pr-4 py-2 text-xs rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-900 text-stone-800 dark:text-stone-200 focus:outline-none focus:ring-1 focus:ring-emerald-700 dark:focus:ring-white"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-stone-950 rounded-[2rem] border border-stone-100 dark:border-stone-900 overflow-hidden shadow-sm">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-stone-50 dark:bg-stone-900/60 text-stone-400 text-xs uppercase tracking-wider font-bold border-b border-stone-100 dark:border-stone-800">
+              <tr>
+                <th class="px-6 py-4">Client</th>
+                <th class="px-6 py-4">Email</th>
+                <th class="px-6 py-4">Role</th>
+                <th class="px-6 py-4">Orders Placed</th>
+                <th class="px-6 py-4">Designs Created</th>
+                <th class="px-6 py-4">Joined Date</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody" class="divide-y divide-stone-100 dark:divide-stone-900">
+              {% for u in users %}
+              <tr class="user-row hover:bg-stone-50/50 dark:hover:bg-stone-900/30 transition-colors" data-name="{{ u.name|lower }}" data-email="{{ u.email|lower }}" data-role="{% if u.is_admin %}admin{% else %}customer{% endif %}">
+                <td class="px-6 py-4">
+                  <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-emerald-950/10 dark:bg-white/10 text-emerald-950 dark:text-white font-bold flex items-center justify-center text-xs">
+                      {{ u.name|default:"K"|slice:":1"|upper }}
+                    </div>
+                    <span class="font-bold text-stone-900 dark:text-white">{{ u.name }}</span>
+                  </div>
+                </td>
+                <td class="px-6 py-4 text-stone-500 text-xs font-mono">
+                  {{ u.email }}
+                </td>
+                <td class="px-6 py-4">
+                  <span class="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full border {% if u.is_admin %}bg-stone-100 dark:bg-white/10 text-stone-900 dark:text-white border-stone-200 dark:border-white/20{% else %}bg-stone-100 dark:bg-stone-900 text-stone-600 dark:text-stone-400 border-stone-200 dark:border-stone-800{% endif %}">
+                    {% if u.is_admin %}Admin{% else %}Customer{% endif %}
+                  </span>
+                </td>
+                <td class="px-6 py-4">
+                  <span class="font-bold text-emerald-950 dark:text-white text-xs">
+                    {{ u.orders_count|default:0 }} orders
+                  </span>
+                </td>
+                <td class="px-6 py-4">
+                  <span class="font-bold text-purple-700 dark:text-purple-400 text-xs">
+                    {{ u.custom_designs_count|default:0 }} designs
+                  </span>
+                </td>
+                <td class="px-6 py-4 text-xs text-stone-400">
+                  {{ u.created_at|default:"2026" }}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: ORDERS & TRANSACTIONS -->
+    <div id="tabContentOrders" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-stone-950 p-4 rounded-2xl border border-stone-100 dark:border-stone-900 shadow-sm">
+        <div class="flex items-center gap-2 overflow-x-auto w-full sm:w-auto">
+          <span class="text-xs font-bold uppercase text-stone-400 mr-1">Status:</span>
+          <button type="button" data-status="all" class="order-status-btn px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all bg-emerald-950 text-white dark:bg-white dark:text-stone-950 shadow-sm cursor-pointer">all</button>
+          <button type="button" data-status="placed" class="order-status-btn px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all bg-stone-100 dark:bg-stone-900 text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 cursor-pointer">placed</button>
+          <button type="button" data-status="processing" class="order-status-btn px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all bg-stone-100 dark:bg-stone-900 text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 cursor-pointer">processing</button>
+          <button type="button" data-status="shipping" class="order-status-btn px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all bg-stone-100 dark:bg-stone-900 text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 cursor-pointer">shipping</button>
+          <button type="button" data-status="delivered" class="order-status-btn px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all bg-stone-100 dark:bg-stone-900 text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 cursor-pointer">delivered</button>
+          <button type="button" data-status="cancelled" class="order-status-btn px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all bg-stone-100 dark:bg-stone-900 text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 cursor-pointer">cancelled</button>
+        </div>
+
+        <div class="flex items-center gap-3 w-full sm:w-auto">
+          <button
+            type="button"
+            onclick="window.location.reload();"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border border-stone-200 dark:border-white/20 bg-stone-100 hover:bg-stone-200 dark:bg-white/10 dark:hover:bg-white/20 text-stone-800 dark:text-white transition-all shadow-xs cursor-pointer whitespace-nowrap"
+            title="Refresh orders list"
+          >
+            <span class="material-symbols-outlined text-[16px] text-stone-700 dark:text-white">refresh</span>
+            Refresh Orders
+          </button>
+
+          <div class="relative w-full sm:w-64">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-[18px]">search</span>
+            <input
+              type="text"
+              id="orderSearchInput"
+              placeholder="Search orders..."
+              class="w-full pl-9 pr-4 py-2 text-xs rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-900 text-stone-800 dark:text-stone-200 focus:outline-none focus:ring-1 focus:ring-emerald-700 dark:focus:ring-white"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-stone-950 rounded-[2rem] border border-stone-100 dark:border-stone-900 overflow-hidden shadow-sm">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-stone-50 dark:bg-stone-900/60 text-stone-400 text-xs uppercase tracking-wider font-bold border-b border-stone-100 dark:border-stone-800">
+              <tr>
+                <th class="px-6 py-4">Order #</th>
+                <th class="px-6 py-4">Client</th>
+                <th class="px-6 py-4">Items / Custom Spec</th>
+                <th class="px-6 py-4">Total</th>
+                <th class="px-6 py-4">Payment</th>
+                <th class="px-6 py-4">Status &amp; Action</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody" class="divide-y divide-stone-100 dark:divide-stone-900">
+              {% for ord in orders %}
+              <tr class="order-row hover:bg-stone-50/50 dark:hover:bg-stone-900/30 transition-colors" data-order-num="{{ ord.order_number|lower }}" data-client="{{ ord.customer_name|lower }} {{ ord.customer_email|lower }}" data-status="{{ ord.status }}">
+                <td class="px-6 py-4 font-mono font-bold text-xs text-emerald-950 dark:text-white">
+                  {{ ord.order_number }}
+                </td>
+                <td class="px-6 py-4">
+                  <p class="font-bold text-stone-900 dark:text-stone-100">
+                    {{ ord.customer_name|default:"Guest Client" }}
+                  </p>
+                  <p class="text-stone-400 text-xs">
+                    {{ ord.customer_email|default:ord.customer_phone }}
+                  </p>
+                  {% if ord.shipping_address %}
+                  <p class="text-[11px] text-stone-500 italic mt-0.5 line-clamp-1">
+                    📍 {{ ord.shipping_address }}
+                  </p>
+                  {% endif %}
+                </td>
+                <td class="px-6 py-4">
+                  {% if ord.cart_items %}
+                    <div class="space-y-1">
+                      {% for item in ord.cart_items %}
+                      <div class="text-xs text-stone-700 dark:text-stone-300 flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-700"></span>
+                        <span>{{ item.name }}</span>
+                        <span class="text-stone-400 font-mono">×{{ item.qty|default:1 }}</span>
+                      </div>
+                      {% endfor %}
+                    </div>
+                  {% elif ord.custom_design and ord.custom_design.product %}
+                    <span class="text-xs text-purple-700 dark:text-purple-400 font-bold flex items-center gap-1">
+                      <span class="material-symbols-outlined text-[14px]">palette</span>
+                      Bespoke: {{ ord.custom_design.product.name }}
+                    </span>
+                  {% else %}
+                    <span class="text-xs text-stone-400">Standard Spec</span>
+                  {% endif %}
+                </td>
+                <td class="px-6 py-4 font-extrabold text-stone-900 dark:text-stone-100">
+                  ₹{{ ord.total_price|floatformat:2 }}
+                </td>
+                <td class="px-6 py-4">
+                  <span class="text-[11px] font-mono text-emerald-700 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20 block w-max">
+                    {{ ord.payment_id|default:"COD/Sandbox" }}
+                  </span>
+                  <span class="text-[10px] font-bold uppercase text-stone-400 mt-1 block">
+                    {{ ord.payment_status|default:"paid" }}
+                  </span>
+                </td>
+                <td class="px-6 py-4">
+                  {% if ord.status == 'cancelled' and ord.cancelled_by == 'user' %}
+                    <div
+                      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-rose-300 dark:border-rose-900/60 bg-rose-50/70 dark:bg-rose-950/30 text-rose-700 dark:text-rose-400 text-xs font-bold uppercase tracking-wider shadow-xs cursor-not-allowed"
+                      title="Order was cancelled by the customer. The status is permanently locked and cannot be changed."
+                    >
+                      <span class="material-symbols-outlined text-[15px]">lock</span>
+                      Cancelled by Customer
+                    </div>
+                  {% else %}
+                    <div class="flex items-center gap-2">
+                      <select
+                        data-order-id="{{ ord.mongo_id|default:ord.id }}"
+                        class="order-status-select text-xs font-bold uppercase tracking-wider rounded-xl border px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-emerald-700 dark:focus:ring-white cursor-pointer {% if ord.status == 'cancelled' %}bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20{% else %}bg-stone-100 dark:bg-white/10 text-stone-800 dark:text-white border-stone-200 dark:border-white/20{% endif %}"
+                      >
+                        <option value="placed" {% if ord.status == 'placed' %}selected{% endif %}>Placed</option>
+                        <option value="processing" {% if ord.status == 'processing' %}selected{% endif %} {% if ord.status == 'shipping' or ord.status == 'delivered' %}disabled{% endif %}>Processing</option>
+                        <option value="shipping" {% if ord.status == 'shipping' %}selected{% endif %} {% if ord.status == 'delivered' %}disabled{% endif %}>Shipping</option>
+                        <option value="delivered" {% if ord.status == 'delivered' %}selected{% endif %}>Delivered</option>
+                        <option value="cancelled" {% if ord.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                      </select>
+                      {% if ord.status == 'cancelled' and ord.cancelled_by == 'admin' %}
+                        <span class="text-[10px] font-semibold text-stone-700 dark:text-white bg-stone-100 dark:bg-white/10 border border-stone-200 dark:border-white/20 px-2 py-0.5 rounded-md" title="Cancelled by admin">
+                          Admin Cancelled
+                        </span>
+                      {% endif %}
+                    </div>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: PRODUCTS CURATION -->
+    <div id="tabContentProducts" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-stone-950 p-4 rounded-2xl border border-stone-100 dark:border-stone-900 shadow-sm">
+        <div class="flex items-center gap-2 overflow-x-auto w-full sm:w-auto">
+          <span class="text-xs font-bold uppercase text-stone-400 mr-1">Category:</span>
+          <button type="button" data-cat="all" class="prod-cat-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all bg-emerald-950 text-white dark:bg-white dark:text-stone-950 shadow-sm cursor-pointer">All Categories</button>
+          {% for cat in categories %}
+          <button type="button" data-cat="{{ cat }}" class="prod-cat-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all bg-stone-100 dark:bg-stone-900 text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 cursor-pointer">{{ cat }}</button>
+          {% endfor %}
+        </div>
+
+        <div class="flex items-center gap-3 w-full sm:w-auto">
+          <button
+            type="button"
+            onclick="window.location.reload();"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border border-stone-200 dark:border-white/20 bg-stone-100 hover:bg-stone-200 dark:bg-white/10 dark:hover:bg-white/20 text-stone-800 dark:text-white transition-all shadow-xs cursor-pointer whitespace-nowrap"
+            title="Refresh products catalog"
+          >
+            <span class="material-symbols-outlined text-[16px] text-stone-700 dark:text-white">refresh</span>
+            Refresh Products
+          </button>
+
+          <div class="relative w-full sm:w-64">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-[18px]">search</span>
+            <input
+              type="text"
+              id="productSearchInput"
+              placeholder="Search catalog..."
+              class="w-full pl-9 pr-4 py-2 text-xs rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-900 text-stone-800 dark:text-stone-200 focus:outline-none focus:ring-1 focus:ring-emerald-700 dark:focus:ring-white"
+            />
+          </div>
+          <button
+            type="button"
+            id="btnOpenAddProduct"
+            class="px-4 py-2 bg-emerald-950 dark:bg-white text-white dark:text-stone-950 rounded-xl text-xs font-bold hover:opacity-90 dark:hover:bg-stone-200 flex items-center gap-1.5 shadow-sm whitespace-nowrap cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-[16px]">add</span>
+            Add Product
+          </button>
+        </div>
+      </div>
+
+      <!-- Product Cards Grid -->
+      <div id="productsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for p in products %}
+        <div
+          class="product-card bg-white dark:bg-stone-950 rounded-2xl p-5 border border-stone-100 dark:border-stone-900 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow"
+          data-name="{{ p.name|lower }}"
+          data-category="{{ p.category }}"
+          data-desc="{{ p.description|lower }}"
+        >
+          <div>
+            <div class="w-full h-48 rounded-xl overflow-hidden bg-stone-100 dark:bg-stone-900 mb-4 relative group">
+              <img
+                src="{{ p.image_path }}"
+                alt="{{ p.name }}"
+                onerror="this.src='/static/images/masterpiece/product_canvas.png'"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+              <div class="absolute top-2.5 right-2.5 flex gap-1.5">
+                <span class="text-[9px] uppercase font-bold tracking-widest px-2 py-0.5 rounded-full {% if p.in_stock %}bg-emerald-600 text-white{% else %}bg-rose-600 text-white{% endif %}">
+                  {% if p.in_stock %}In Stock{% else %}Out of Stock{% endif %}
+                </span>
+                <span class="text-[9px] uppercase font-bold tracking-widest px-2 py-0.5 rounded-full {% if p.is_active %}bg-stone-900 dark:bg-white text-white dark:text-stone-950{% else %}bg-stone-600 text-white{% endif %}">
+                  {% if p.is_active %}Visible{% else %}Draft{% endif %}
+                </span>
+              </div>
+            </div>
+            <span class="text-[10px] uppercase font-bold tracking-widest text-emerald-700 dark:text-white">
+              {{ p.category }}
+            </span>
+            <h4 class="font-bold text-stone-900 dark:text-stone-100 text-base mt-0.5">{{ p.name }}</h4>
+            <p class="text-stone-500 text-xs line-clamp-2 mt-1">{{ p.description }}</p>
+            <p class="text-lg font-extrabold text-emerald-950 dark:text-white mt-2">
+              ₹{{ p.base_price|floatformat:2 }}
+            </p>
+          </div>
+
+          <div class="pt-4 border-t border-stone-100 dark:border-stone-900 flex items-center justify-between mt-4">
+            <div class="flex gap-2">
+              <button
+                type="button"
+                data-id="{{ p.mongo_id|default:p.id }}"
+                class="btn-toggle-stock px-3 py-1 text-[10px] font-bold uppercase rounded-lg border transition-colors cursor-pointer {% if p.in_stock %}bg-emerald-500/10 text-emerald-700 border-emerald-500/20 hover:bg-emerald-500/20{% else %}bg-stone-100 text-stone-400 border-stone-200 hover:bg-stone-200{% endif %}"
+              >
+                {% if p.in_stock %}In Stock{% else %}Out of Stock{% endif %}
+              </button>
+              <button
+                type="button"
+                data-id="{{ p.mongo_id|default:p.id }}"
+                class="btn-toggle-active px-3 py-1 text-[10px] font-bold uppercase rounded-lg border transition-colors cursor-pointer {% if p.is_active %}bg-stone-100 dark:bg-white/10 text-stone-900 dark:text-white border-stone-200 dark:border-white/20 hover:bg-stone-200 dark:hover:bg-white/20{% else %}bg-stone-100 text-stone-400 border-stone-200 hover:bg-stone-200{% endif %}"
+              >
+                {% if p.is_active %}Active{% else %}Draft{% endif %}
+              </button>
+            </div>
+            <button
+              type="button"
+              data-id="{{ p.mongo_id|default:p.id }}"
+              data-name="{{ p.name }}"
+              data-price="{{ p.base_price }}"
+              data-image="{{ p.image_path }}"
+              data-cat="{{ p.category }}"
+              class="btn-delete-product p-1.5 text-stone-400 hover:text-red-500 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
+              title="Delete Product from Catalog"
+            >
+              <span class="material-symbols-outlined text-[18px]">delete</span>
+            </button>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- ADD NEW PRODUCT MODAL -->
+    <div id="addProductModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md">
+      <div class="w-full max-w-lg bg-white dark:bg-stone-950 rounded-3xl p-8 border border-stone-100 dark:border-stone-900 shadow-2xl">
+        <div class="flex justify-between items-center mb-6">
+          <div>
+            <h3 class="font-bold text-xl text-stone-900 dark:text-stone-100">Add New Masterpiece</h3>
+            <p class="text-xs text-stone-500 mt-0.5">Persisted directly into SQLite catalog</p>
+          </div>
+          <button type="button" id="btnCloseAddProduct" class="text-stone-400 hover:text-stone-600 cursor-pointer">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+
+        <form id="addProductForm" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Product Title</label>
+            <input
+              type="text"
+              id="newProdName"
+              required
+              placeholder="e.g. Sculptural Travertine Vase"
+              class="w-full px-4 py-2.5 rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-900 text-sm focus:outline-none focus:ring-1 focus:ring-emerald-700 text-stone-900 dark:text-white"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Category</label>
+              <select
+                id="newProdCategory"
+                class="w-full px-4 py-2.5 rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-900 text-sm focus:outline-none focus:ring-1 focus:ring-emerald-700 text-stone-900 dark:text-white"
+              >
+                {% for cat in categories %}
+                <option value="{{ cat }}">{{ cat }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Base Price (₹)</label>
+              <input
+                type="number"
+                id="newProdPrice"
+                required
+                min="0"
+                step="1"
+                placeholder="e.g. 2999"
+                class="w-full px-4 py-2.5 rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-900 text-sm focus:outline-none focus:ring-1 focus:ring-emerald-700 text-stone-900 dark:text-white"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Master Image URL</label>
+            <input
+              type="url"
+              id="newProdImage"
+              required
+              placeholder="https://images.unsplash.com/photo-..."
+              class="w-full px-4 py-2.5 rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-900 text-sm focus:outline-none focus:ring-1 focus:ring-emerald-700 text-stone-900 dark:text-white"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Artisan Description</label>
+            <textarea
+              id="newProdDesc"
+              rows="3"
+              required
+              placeholder="Describe material provenance, tactile finish, and dimensions..."
+              class="w-full px-4 py-2.5 rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-900 text-sm focus:outline-none focus:ring-1 focus:ring-emerald-700 text-stone-900 dark:text-white"
+            ></textarea>
+          </div>
+
+          <div class="pt-4 flex justify-end gap-3 border-t border-stone-100 dark:border-stone-900">
+            <button
+              type="button"
+              id="btnCancelAddProduct"
+              class="px-5 py-2.5 rounded-xl border border-stone-200 dark:border-stone-800 text-stone-600 dark:text-stone-400 text-xs font-bold hover:bg-stone-50 dark:hover:bg-stone-900 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              id="btnSaveProductSubmit"
+              class="px-6 py-2.5 rounded-xl bg-emerald-950 dark:bg-white text-white dark:text-stone-950 text-xs font-bold hover:opacity-90 dark:hover:bg-stone-200 shadow-md flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            >
+              <span class="material-symbols-outlined text-[16px]">save</span>
+              Save to Catalog
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- DELETE CATALOG ITEM CONFIRMATION MODAL -->
+    <div id="deleteProductModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md">
+      <div class="w-full max-w-md bg-white dark:bg-stone-950 rounded-3xl p-7 border border-stone-200 dark:border-stone-800 shadow-2xl relative">
+        <div class="flex items-start gap-4 mb-4">
+          <div class="w-12 h-12 rounded-2xl bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[26px]">warning</span>
+          </div>
+          <div>
+            <h3 class="font-bold text-lg text-stone-900 dark:text-stone-100">
+              Delete Catalog Item?
+            </h3>
+            <p class="text-xs text-stone-500 dark:text-stone-400 mt-1 leading-relaxed">
+              Are you sure you want to completely remove this masterpiece from your live storefront catalog? This action cannot be undone.
+            </p>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200/60 dark:border-stone-800/80 flex items-center gap-3.5 my-5">
+          <div class="w-14 h-14 rounded-xl overflow-hidden bg-stone-200 dark:bg-stone-800 shrink-0 flex items-center justify-center">
+            <img id="delProdImg" src="" alt="Thumbnail" class="w-full h-full object-cover" />
+          </div>
+          <div class="min-w-0 flex-1">
+            <span id="delProdCat" class="text-[10px] font-bold tracking-wider uppercase text-stone-400"></span>
+            <h4 id="delProdName" class="font-bold text-sm text-stone-900 dark:text-stone-100 truncate"></h4>
+            <div id="delProdPrice" class="text-xs font-semibold text-emerald-800 dark:text-white mt-0.5"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button
+            type="button"
+            id="btnCancelDeleteProduct"
+            class="px-5 py-2.5 rounded-xl border border-stone-200 dark:border-stone-800 text-stone-600 dark:text-stone-400 text-xs font-bold hover:bg-stone-100 dark:hover:bg-stone-900 transition-colors cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            id="btnConfirmDeleteProduct"
+            class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-colors shadow-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+          >
+            <span class="material-symbols-outlined text-[15px]">delete_forever</span>
+            <span>Yes, Delete Product</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    // Tab switching
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const contentUsers = document.getElementById('tabContentUsers');
+    const contentOrders = document.getElementById('tabContentOrders');
+    const contentProducts = document.getElementById('tabContentProducts');
+
+    function selectTab(tabKey) {
+      tabBtns.forEach(btn => {
+        if (btn.getAttribute('data-tab') === tabKey) {
+          btn.className = 'tab-btn pb-4 px-3 text-sm font-bold flex items-center gap-2 border-b-2 transition-all whitespace-nowrap border-emerald-950 text-emerald-950 dark:border-white dark:text-white cursor-pointer';
+        } else {
+          btn.className = 'tab-btn pb-4 px-3 text-sm font-bold flex items-center gap-2 border-b-2 transition-all whitespace-nowrap border-transparent text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 cursor-pointer';
+        }
+      });
+
+      if (contentUsers) contentUsers.classList.toggle('hidden', tabKey !== 'users');
+      if (contentOrders) contentOrders.classList.toggle('hidden', tabKey !== 'orders');
+      if (contentProducts) contentProducts.classList.toggle('hidden', tabKey !== 'products');
+    }
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', function () {
+        selectTab(this.getAttribute('data-tab'));
+      });
+    });
+
+    // Quick card clicks
+    const cardUsers = document.getElementById('cardUsers');
+    const cardOrders = document.getElementById('cardOrders');
+    if (cardUsers) cardUsers.addEventListener('click', () => selectTab('users'));
+    if (cardOrders) cardOrders.addEventListener('click', () => selectTab('orders'));
+
+    // Clientele Filtering & Search
+    let activeRoleFilter = 'all';
+    const roleBtns = document.querySelectorAll('.user-role-btn');
+    const userSearchInput = document.getElementById('userSearchInput');
+    const userRows = document.querySelectorAll('.user-row');
+
+    function filterUsers() {
+      const query = (userSearchInput ? userSearchInput.value : '').toLowerCase().trim();
+      userRows.forEach(row => {
+        const role = row.getAttribute('data-role');
+        const name = row.getAttribute('data-name');
+        const email = row.getAttribute('data-email');
+
+        const matchesRole = activeRoleFilter === 'all' || role === activeRoleFilter;
+        const matchesQuery = !query || name.includes(query) || email.includes(query);
+
+        row.classList.toggle('hidden', !(matchesRole && matchesQuery));
+      });
+    }
+
+    roleBtns.forEach(btn => {
+      btn.addEventListener('click', function () {
+        activeRoleFilter = this.getAttribute('data-role');
+        roleBtns.forEach(b => {
+          if (b === this) {
+            b.className = 'user-role-btn px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all bg-emerald-950 text-white dark:bg-white dark:text-stone-950 shadow-sm cursor-pointer';
+          } else {
+            b.className = 'user-role-btn px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all bg-stone-100 dark:bg-stone-900 text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 cursor-pointer';
+          }
+        });
+        filterUsers();
+      });
+    });
+
+    if (userSearchInput) userSearchInput.addEventListener('input', filterUsers);
+
+    // Orders Filtering & Search
+    let activeStatusFilter = 'all';
+    const statusBtns = document.querySelectorAll('.order-status-btn');
+    const orderSearchInput = document.getElementById('orderSearchInput');
+    const orderRows = document.querySelectorAll('.order-row');
+
+    function filterOrders() {
+      const query = (orderSearchInput ? orderSearchInput.value : '').toLowerCase().trim();
+      orderRows.forEach(row => {
+        const status = row.getAttribute('data-status');
+        const num = row.getAttribute('data-order-num');
+        const client = row.getAttribute('data-client');
+
+        const matchesStatus = activeStatusFilter === 'all' || status === activeStatusFilter;
+        const matchesQuery = !query || num.includes(query) || client.includes(query);
+
+        row.classList.toggle('hidden', !(matchesStatus && matchesQuery));
+      });
+    }
+
+    statusBtns.forEach(btn => {
+      btn.addEventListener('click', function () {
+        activeStatusFilter = this.getAttribute('data-status');
+        statusBtns.forEach(b => {
+          if (b === this) {
+            b.className = 'order-status-btn px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all bg-emerald-950 text-white dark:bg-white dark:text-stone-950 shadow-sm cursor-pointer';
+          } else {
+            b.className = 'order-status-btn px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all bg-stone-100 dark:bg-stone-900 text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 cursor-pointer';
+          }
+        });
+        filterOrders();
+      });
+    });
+
+    if (orderSearchInput) orderSearchInput.addEventListener('input', filterOrders);
+
+    // Order status dropdown change
+    document.querySelectorAll('.order-status-select').forEach(select => {
+      select.addEventListener('change', async function () {
+        const orderId = this.getAttribute('data-order-id');
+        const newStatus = this.value;
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+        try {
+          const res = await fetch(`/api/admin/orders/${orderId}/status`, {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': csrfToken,
+              ...window.kayaAuth.getAuthHeader()
+            },
+            body: JSON.stringify({ status: newStatus })
+          });
+          const data = await res.json();
+
+          if (!res.ok || !data.success) {
+            throw new Error(data.message || 'Failed to update order status');
+          }
+
+          window.kayaToast.show(`Order status updated to '${newStatus.toUpperCase()}' successfully!`, 'success');
+          setTimeout(() => window.location.reload(), 1000);
+        } catch (err) {
+          window.kayaToast.show(err.message, 'error');
+        }
+      });
+    });
+
+    // Products Filtering & Search
+    let activeCatFilter = 'all';
+    const catBtns = document.querySelectorAll('.prod-cat-btn');
+    const prodSearchInput = document.getElementById('productSearchInput');
+    const productCards = document.querySelectorAll('.product-card');
+
+    function filterProducts() {
+      const query = (prodSearchInput ? prodSearchInput.value : '').toLowerCase().trim();
+      productCards.forEach(card => {
+        const cat = card.getAttribute('data-category');
+        const name = card.getAttribute('data-name');
+        const desc = card.getAttribute('data-desc');
+
+        const matchesCat = activeCatFilter === 'all' || cat === activeCatFilter;
+        const matchesQuery = !query || name.includes(query) || desc.includes(query);
+
+        card.classList.toggle('hidden', !(matchesCat && matchesQuery));
+      });
+    }
+
+    catBtns.forEach(btn => {
+      btn.addEventListener('click', function () {
+        activeCatFilter = this.getAttribute('data-cat');
+        catBtns.forEach(b => {
+          if (b === this) {
+            b.className = 'prod-cat-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all bg-emerald-950 text-white dark:bg-white dark:text-stone-950 shadow-sm cursor-pointer';
+          } else {
+            b.className = 'prod-cat-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all bg-stone-100 dark:bg-stone-900 text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 cursor-pointer';
+          }
+        });
+        filterProducts();
+      });
+    });
+
+    if (prodSearchInput) prodSearchInput.addEventListener('input', filterProducts);
+
+    // Stock toggle button
+    document.querySelectorAll('.btn-toggle-stock').forEach(btn => {
+      btn.addEventListener('click', async function () {
+        const id = this.getAttribute('data-id');
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+        try {
+          const res = await fetch(`/api/admin/products/${id}/toggle-stock`, {
+            method: 'PATCH',
+            headers: {
+              'X-CSRFToken': csrfToken,
+              ...window.kayaAuth.getAuthHeader()
+            }
+          });
+          const data = await res.json();
+          window.kayaToast.show(data.message || 'Stock status updated.', 'success');
+          setTimeout(() => window.location.reload(), 800);
+        } catch (err) {
+          window.kayaToast.show(err.message, 'error');
+        }
+      });
+    });
+
+    // Active visibility toggle button
+    document.querySelectorAll('.btn-toggle-active').forEach(btn => {
+      btn.addEventListener('click', async function () {
+        const id = this.getAttribute('data-id');
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+        try {
+          const res = await fetch(`/api/admin/products/${id}/toggle-active`, {
+            method: 'PATCH',
+            headers: {
+              'X-CSRFToken': csrfToken,
+              ...window.kayaAuth.getAuthHeader()
+            }
+          });
+          const data = await res.json();
+          window.kayaToast.show(data.message || 'Visibility updated.', 'success');
+          setTimeout(() => window.location.reload(), 800);
+        } catch (err) {
+          window.kayaToast.show(err.message, 'error');
+        }
+      });
+    });
+
+    // Add Product Modal
+    const addProdModal = document.getElementById('addProductModal');
+    const btnOpenAddProd = document.getElementById('btnOpenAddProduct');
+    const btnCloseAddProd = document.getElementById('btnCloseAddProduct');
+    const btnCancelAddProd = document.getElementById('btnCancelAddProduct');
+    const addProdForm = document.getElementById('addProductForm');
+
+    if (btnOpenAddProd) btnOpenAddProd.addEventListener('click', () => addProdModal.classList.remove('hidden'));
+    if (btnCloseAddProd) btnCloseAddProd.addEventListener('click', () => addProdModal.classList.add('hidden'));
+    if (btnCancelAddProd) btnCancelAddProd.addEventListener('click', () => addProdModal.classList.add('hidden'));
+
+    if (addProdForm) {
+      addProdForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const name = document.getElementById('newProdName').value.trim();
+        const category = document.getElementById('newProdCategory').value;
+        const base_price = document.getElementById('newProdPrice').value;
+        const image_path = document.getElementById('newProdImage').value.trim();
+        const description = document.getElementById('newProdDesc').value.trim();
+
+        const btn = document.getElementById('btnSaveProductSubmit');
+        if (btn) btn.disabled = true;
+
+        try {
+          const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+          const res = await fetch('/api/admin/products', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': csrfToken,
+              ...window.kayaAuth.getAuthHeader()
+            },
+            body: JSON.stringify({ name, category, base_price, image_path, description })
+          });
+          const data = await res.json();
+
+          if (!res.ok || !data.success) {
+            throw new Error(data.message || 'Failed to add product');
+          }
+
+          window.kayaToast.show('New masterpiece curation added to catalog!', 'success');
+          setTimeout(() => window.location.reload(), 1000);
+        } catch (err) {
+          window.kayaToast.show(err.message, 'error');
+          if (btn) btn.disabled = false;
+        }
+      });
+    }
+
+    // Delete Product Modal
+    const delModal = document.getElementById('deleteProductModal');
+    const delImg = document.getElementById('delProdImg');
+    const delCat = document.getElementById('delProdCat');
+    const delName = document.getElementById('delProdName');
+    const delPrice = document.getElementById('delProdPrice');
+    const btnCancelDel = document.getElementById('btnCancelDeleteProduct');
+    const btnConfirmDel = document.getElementById('btnConfirmDeleteProduct');
+    let productToDeleteId = null;
+    let productToDeleteName = '';
+
+    document.querySelectorAll('.btn-delete-product').forEach(btn => {
+      btn.addEventListener('click', function () {
+        productToDeleteId = this.getAttribute('data-id');
+        productToDeleteName = this.getAttribute('data-name');
+        const image = this.getAttribute('data-image');
+        const cat = this.getAttribute('data-cat');
+        const price = this.getAttribute('data-price');
+
+        if (delImg) delImg.src = image || '/static/images/masterpiece/product_canvas.png';
+        if (delCat) delCat.textContent = cat || 'Catalog Piece';
+        if (delName) delName.textContent = productToDeleteName;
+        if (delPrice) delPrice.textContent = `₹${Number(price || 0).toLocaleString('en-IN')}`;
+
+        if (delModal) delModal.classList.remove('hidden');
+      });
+    });
+
+    if (btnCancelDel) {
+      btnCancelDel.addEventListener('click', () => {
+        if (delModal) delModal.classList.add('hidden');
+        productToDeleteId = null;
+      });
+    }
+
+    if (btnConfirmDel) {
+      btnConfirmDel.addEventListener('click', async function () {
+        if (!productToDeleteId) return;
+
+        btnConfirmDel.disabled = true;
+        btnConfirmDel.textContent = 'Deleting...';
+
+        try {
+          const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+          const res = await fetch(`/api/admin/products/${productToDeleteId}`, {
+            method: 'DELETE',
+            headers: {
+              'X-CSRFToken': csrfToken,
+              ...window.kayaAuth.getAuthHeader()
+            }
+          });
+          const data = await res.json();
+
+          if (!res.ok || !data.success) {
+            throw new Error(data.message || 'Failed to delete product.');
+          }
+
+          window.kayaToast.show(`Masterpiece "${productToDeleteName}" completely removed from catalog.`, 'success');
+          setTimeout(() => window.location.reload(), 1000);
+        } catch (err) {
+          window.kayaToast.show(err.message, 'error');
+          btnConfirmDel.disabled = false;
+          btnConfirmDel.textContent = 'Yes, Delete Product';
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

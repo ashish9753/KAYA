@@ -1,0 +1,439 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Shopping Cart | KaYa Bespoke Home Décor{% endblock %}
+
+{% block content %}
+{% if request.user.is_authenticated and request.user.is_admin %}
+<div class="max-w-3xl mx-auto px-6 py-24 min-h-[70vh] flex flex-col items-center justify-center text-center">
+  <div class="w-20 h-20 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 flex items-center justify-center mb-6 border border-amber-500/20 shadow-sm">
+    <span class="material-symbols-outlined text-4xl">admin_panel_settings</span>
+  </div>
+  <span class="text-xs font-bold uppercase tracking-widest text-amber-700 dark:text-amber-400 bg-amber-500/10 px-3.5 py-1 rounded-full border border-amber-500/20">
+    Admin Account
+  </span>
+  <h2 class="text-3xl font-extrabold text-stone-900 dark:text-stone-100 mt-4 mb-3">
+    Cart &amp; Booking Disabled
+  </h2>
+  <p class="text-stone-500 text-sm max-w-md mx-auto mb-8 leading-relaxed">
+    The shopping cart and checkout booking options are disabled for administrator sessions. To view and manage client orders, products, and clientele, please use the Admin Dashboard.
+  </p>
+  <a
+    href="{% url 'frontend:admin_dashboard' %}"
+    class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-emerald-950 dark:bg-white text-white dark:text-stone-950 font-bold text-sm shadow-md hover:opacity-90 dark:hover:bg-stone-200 transition-all"
+  >
+    <span class="material-symbols-outlined text-[18px]">dashboard</span>
+    Go to Admin Dashboard
+  </a>
+</div>
+{% else %}
+<div class="max-w-7xl mx-auto px-6 md:px-12 py-12 min-h-screen">
+  <!-- Header -->
+  <div class="mb-10">
+    <span class="inline-block px-3 py-1 mb-3 rounded-full bg-emerald-500/10 dark:bg-white/10 text-emerald-800 dark:text-white text-[11px] font-bold uppercase tracking-widest">
+      Your Selection
+    </span>
+    <h1 class="font-display-xl text-4xl md:text-5xl text-primary leading-tight">Your Cart</h1>
+    <p class="text-stone-500 mt-2 text-sm">Review your items and complete your bespoke order.</p>
+  </div>
+
+  <!-- Cart Empty State -->
+  <div id="cartEmptyState" class="hidden flex flex-col items-center justify-center py-24 text-center space-y-6">
+    <div class="w-24 h-24 bg-stone-50 dark:bg-stone-900 rounded-full flex items-center justify-center border border-stone-100 dark:border-stone-800">
+      <span class="material-symbols-outlined text-stone-300 text-4xl">shopping_bag</span>
+    </div>
+    <h3 class="text-xl font-bold text-primary">Your cart is empty</h3>
+    <p class="text-stone-500 text-sm max-w-xs">Browse our collection and add pieces to your cart to start your curation.</p>
+    <a
+      href="{% url 'frontend:products' %}"
+      class="bg-emerald-950 dark:bg-white text-white dark:text-stone-950 px-8 py-4 rounded-xl font-semibold hover:opacity-90 dark:hover:bg-stone-200 transition-all flex items-center gap-2"
+    >
+      Browse Collection
+      <span class="material-symbols-outlined text-[18px]">explore</span>
+    </a>
+  </div>
+
+  <!-- Cart Content State -->
+  <div id="cartContentState" class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+    <!-- Cart Items List -->
+    <div id="cartItemsContainer" class="lg:col-span-7 space-y-4">
+      <!-- Items dynamically populated via cart.js -->
+    </div>
+
+    <!-- Order Summary -->
+    <div class="lg:col-span-5 space-y-6">
+      <div class="bg-white dark:bg-stone-900 rounded-3xl p-8 border border-stone-100 dark:border-stone-800 whisper-shadow space-y-4">
+        <h2 class="font-headline-md text-xl text-primary border-b border-stone-100 dark:border-stone-800 pb-4">Order Summary</h2>
+        <div class="space-y-3 text-sm font-medium">
+          <div class="flex justify-between text-stone-500">
+            <span>Subtotal</span>
+            <span id="cartSubtotalDisplay">INR 0.00</span>
+          </div>
+          <div class="flex justify-between text-stone-500">
+            <span>GST (18%)</span>
+            <span id="cartGstDisplay">INR 0.00</span>
+          </div>
+          <div class="flex justify-between text-stone-500">
+            <span>Delivery</span>
+            <span class="text-emerald-700 dark:text-white font-bold">FREE</span>
+          </div>
+          <div class="flex justify-between text-lg font-extrabold text-emerald-900 dark:text-white pt-4 border-t border-stone-100 dark:border-stone-800">
+            <span>Total</span>
+            <span id="cartTotalDisplay">INR 0.00</span>
+          </div>
+        </div>
+
+        {% if request.user.is_authenticated %}
+        <button
+          type="button"
+          id="btnOpenCheckout"
+          class="w-full bg-emerald-950 dark:bg-white text-white dark:text-stone-950 py-4 rounded-xl font-bold hover:opacity-90 dark:hover:bg-stone-200 transition-all flex justify-center items-center gap-2 shadow-[0_0_20px_rgba(6,78,59,0.25)] cursor-pointer"
+        >
+          <span>Proceed to Checkout</span>
+          <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+        </button>
+        {% else %}
+        <a
+          href="/login/?redirect=/cart/"
+          class="w-full bg-emerald-950 dark:bg-white text-white dark:text-stone-950 py-4 rounded-xl font-bold hover:opacity-90 dark:hover:bg-stone-200 transition-all flex justify-center items-center gap-2 shadow-[0_0_20px_rgba(6,78,59,0.25)] text-center"
+        >
+          <span>Login to Checkout</span>
+          <span class="material-symbols-outlined text-[18px]">login</span>
+        </a>
+        {% endif %}
+      </div>
+
+      <!-- Trust Badges -->
+      <div class="bg-stone-50 dark:bg-stone-900/50 rounded-2xl p-6 border border-stone-100 dark:border-stone-800 space-y-3">
+        <div class="flex items-center gap-3 text-xs text-stone-500">
+          <span class="material-symbols-outlined text-emerald-700 text-[18px]">verified_user</span>
+          <span>256-bit SSL encrypted secure checkout</span>
+        </div>
+        <div class="flex items-center gap-3 text-xs text-stone-500">
+          <span class="material-symbols-outlined text-emerald-700 text-[18px]">local_shipping</span>
+          <span>Free delivery — 3-5 business days</span>
+        </div>
+        <div class="flex items-center gap-3 text-xs text-stone-500">
+          <span class="material-symbols-outlined text-emerald-700 text-[18px]">replay</span>
+          <span>30-day hassle-free returns</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div id="checkoutModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md">
+    <div class="w-full max-w-xl bg-white dark:bg-stone-950 rounded-[2rem] border border-stone-100 dark:border-stone-900 shadow-2xl overflow-hidden">
+      <div class="bg-emerald-950 px-8 py-6 flex items-center justify-between">
+        <div>
+          <p class="text-emerald-300 text-[10px] uppercase tracking-widest font-bold">Secure Checkout</p>
+          <h3 class="text-white font-bold text-xl">Delivery Details</h3>
+        </div>
+        <button type="button" id="btnCloseCheckout" class="text-white/60 hover:text-white transition-colors cursor-pointer">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      {% if request.user.is_authenticated and request.user.phone or request.user.details.address %}
+      <div class="mx-8 mt-5 -mb-2 p-3 bg-emerald-50 dark:bg-stone-900 border border-emerald-200/60 dark:border-stone-800 rounded-xl flex items-center gap-2 text-xs text-emerald-800 dark:text-white font-medium">
+        <span class="material-symbols-outlined text-[16px] text-emerald-700 dark:text-white">check_circle</span>
+        <span>Auto-filled contact and address from your profile.</span>
+      </div>
+      {% endif %}
+
+      <form id="checkoutDeliveryForm" class="p-8 space-y-5">
+        <div id="checkoutErrorBox" class="hidden p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-red-600 dark:text-red-400 rounded-xl text-xs font-semibold flex items-center gap-2">
+          <span class="material-symbols-outlined text-[16px]">error</span>
+          <span id="checkoutErrorMsg"></span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 dark:text-stone-300 mb-1.5">
+            Full Name
+          </label>
+          <input
+            type="text"
+            id="checkoutCustomerName"
+            required
+            value="{{ request.user.name|default:'' }}"
+            class="w-full px-4 py-3 rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-900 text-stone-800 dark:text-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 dark:focus:ring-white font-medium"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 dark:text-stone-300 mb-1.5">
+              Email
+            </label>
+            <input
+              type="email"
+              id="checkoutCustomerEmail"
+              required
+              value="{{ request.user.email|default:'' }}"
+              class="w-full px-4 py-3 rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-900 text-stone-800 dark:text-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 dark:focus:ring-white font-medium"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 dark:text-stone-300 mb-1.5">
+              Phone Number
+            </label>
+            <input
+              type="tel"
+              id="checkoutCustomerPhone"
+              required
+              placeholder="+91 98765 43210"
+              value="{{ request.user.phone|default:'' }}"
+              class="w-full px-4 py-3 rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-900 text-stone-800 dark:text-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 dark:focus:ring-white font-medium"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 dark:text-stone-300 mb-1.5">
+            Shipping Address
+          </label>
+          <textarea
+            id="checkoutShippingAddress"
+            required
+            rows="3"
+            placeholder="Apartment, suite, street address, city, pin code"
+            class="w-full px-4 py-3 rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-900 text-stone-800 dark:text-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 dark:focus:ring-white font-medium"
+          >{{ request.user.details.address|default:'' }}</textarea>
+        </div>
+
+        <button
+          type="submit"
+          id="btnCartPayRazorpay"
+          class="w-full bg-[#2d72d9] text-white px-6 py-4 rounded-xl font-bold hover:bg-[#2561c0] shadow-lg transition-all flex justify-center items-center gap-2 text-sm cursor-pointer"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M7.5 3L4 14.5H9.5L8 21L20 9.5H14L17.5 3H7.5Z" fill="white" />
+          </svg>
+          Pay securely with Razorpay
+        </button>
+        <p class="text-center text-[10px] text-stone-400 mt-1">UPI · Cards · Netbanking · Wallets</p>
+      </form>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const emptyState = document.getElementById('cartEmptyState');
+    const contentState = document.getElementById('cartContentState');
+    const itemsContainer = document.getElementById('cartItemsContainer');
+    const subtotalDisplay = document.getElementById('cartSubtotalDisplay');
+    const gstDisplay = document.getElementById('cartGstDisplay');
+    const totalDisplay = document.getElementById('cartTotalDisplay');
+    const checkoutModal = document.getElementById('checkoutModal');
+    const btnOpenCheckout = document.getElementById('btnOpenCheckout');
+    const btnCloseCheckout = document.getElementById('btnCloseCheckout');
+    const checkoutForm = document.getElementById('checkoutDeliveryForm');
+    const errorBox = document.getElementById('checkoutErrorBox');
+    const errorMsg = document.getElementById('checkoutErrorMsg');
+
+    function renderCart() {
+      const cart = window.kayaCart.getItems();
+
+      if (!cart || cart.length === 0) {
+        if (emptyState) emptyState.classList.remove('hidden');
+        if (contentState) contentState.classList.add('hidden');
+        return;
+      }
+
+      if (emptyState) emptyState.classList.add('hidden');
+      if (contentState) contentState.classList.remove('hidden');
+
+      const subtotal = window.kayaCart.getSubtotal();
+      const gst = subtotal * 0.18;
+      const total = subtotal + gst;
+
+      if (subtotalDisplay) subtotalDisplay.textContent = `INR ${subtotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      if (gstDisplay) gstDisplay.textContent = `INR ${gst.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      if (totalDisplay) totalDisplay.textContent = `INR ${total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+      if (itemsContainer) {
+        itemsContainer.innerHTML = cart.map(item => `
+          <div class="bg-white dark:bg-stone-900 rounded-2xl p-5 border border-stone-100 dark:border-stone-800 flex items-center gap-5 shadow-sm">
+            <img
+              src="${item.image || '/static/images/masterpiece/product_canvas.png'}"
+              alt="${item.name}"
+              onerror="this.src='/static/images/masterpiece/product_canvas.png'"
+              class="w-24 h-24 object-cover rounded-xl border border-stone-100 dark:border-stone-800 shrink-0"
+            />
+            <div class="flex-1 min-w-0">
+              <span class="text-[10px] font-bold tracking-widest text-emerald-700 dark:text-white uppercase">
+                ${item.style || 'Signature'}
+              </span>
+              <h4 class="font-bold text-stone-900 dark:text-stone-100 text-base truncate">${item.name}</h4>
+              <p class="text-stone-500 text-xs mt-0.5">INR ${Number(item.price).toLocaleString('en-IN')}</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="flex items-center border border-stone-200 dark:border-stone-700 rounded-lg overflow-hidden">
+                <button
+                  type="button"
+                  data-id="${item.id}"
+                  data-action="decrement"
+                  class="btn-qty px-2.5 py-1 text-stone-600 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer"
+                >
+                  -
+                </button>
+                <span class="px-3 text-xs font-bold text-stone-800 dark:text-stone-200">${item.qty || 1}</span>
+                <button
+                  type="button"
+                  data-id="${item.id}"
+                  data-action="increment"
+                  class="btn-qty px-2.5 py-1 text-stone-600 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer"
+                >
+                  +
+                </button>
+              </div>
+              <button
+                type="button"
+                data-id="${item.id}"
+                data-action="remove"
+                class="btn-remove p-2 text-stone-400 hover:text-red-500 transition-colors rounded-lg hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+                title="Remove item"
+              >
+                <span class="material-symbols-outlined text-[18px]">delete</span>
+              </button>
+            </div>
+          </div>
+        `).join('');
+
+        // Attach quantity & remove listeners
+        itemsContainer.querySelectorAll('.btn-qty').forEach(btn => {
+          btn.addEventListener('click', function () {
+            const id = this.getAttribute('data-id');
+            const action = this.getAttribute('data-action');
+            const currentItem = cart.find(i => String(i.id) === String(id));
+            if (!currentItem) return;
+            const newQty = action === 'increment' ? (currentItem.qty || 1) + 1 : (currentItem.qty || 1) - 1;
+            window.kayaCart.updateQty(id, newQty);
+          });
+        });
+
+        itemsContainer.querySelectorAll('.btn-remove').forEach(btn => {
+          btn.addEventListener('click', function () {
+            const id = this.getAttribute('data-id');
+            window.kayaCart.removeItem(id);
+          });
+        });
+      }
+    }
+
+    renderCart();
+    window.addEventListener('kaya_cart_updated', renderCart);
+
+    // Check if URL has ?checkout=true
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('checkout') === 'true' && checkoutModal) {
+      const items = window.kayaCart.getItems();
+      if (items && items.length > 0) {
+        checkoutModal.classList.remove('hidden');
+      }
+    }
+
+    if (btnOpenCheckout) {
+      btnOpenCheckout.addEventListener('click', function () {
+        if (checkoutModal) checkoutModal.classList.remove('hidden');
+      });
+    }
+
+    if (btnCloseCheckout) {
+      btnCloseCheckout.addEventListener('click', function () {
+        if (checkoutModal) checkoutModal.classList.add('hidden');
+      });
+    }
+
+    // Checkout form submission
+    if (checkoutForm) {
+      checkoutForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const name = document.getElementById('checkoutCustomerName').value.trim();
+        const email = document.getElementById('checkoutCustomerEmail').value.trim();
+        const phone = document.getElementById('checkoutCustomerPhone').value.trim();
+        const address = document.getElementById('checkoutShippingAddress').value.trim();
+
+        if (!name || !email || !phone || !address) {
+          if (errorBox && errorMsg) {
+            errorMsg.textContent = 'Please fill in all delivery details before paying.';
+            errorBox.classList.remove('hidden');
+          }
+          return;
+        }
+
+        const cart = window.kayaCart.getItems();
+        if (!cart || cart.length === 0) {
+          if (errorBox && errorMsg) {
+            errorMsg.textContent = 'Your shopping cart is currently empty.';
+            errorBox.classList.remove('hidden');
+          }
+          return;
+        }
+
+        const subtotal = window.kayaCart.getSubtotal();
+        const total = subtotal * 1.18;
+
+        if (checkoutModal) checkoutModal.classList.add('hidden');
+
+        // Launch Razorpay Simulator
+        window.kayaRazorpay.open({
+          amount: total,
+          description: `KaYa Decor Order (${cart.length} item${cart.length > 1 ? 's' : ''})`,
+          customer_name: name,
+          customer_phone: phone,
+          customer_email: email,
+          onSuccess: async function (paymentId) {
+            try {
+              const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+              const headers = {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken,
+                ...window.kayaAuth.getAuthHeader()
+              };
+
+              const payload = {
+                cart_items: cart,
+                total_price: Number(total.toFixed(2)),
+                customer_name: name,
+                customer_email: email,
+                customer_phone: phone,
+                shipping_address: address,
+                payment_id: paymentId
+              };
+
+              const res = await fetch('/api/orders/cart-checkout', {
+                method: 'POST',
+                headers,
+                body: JSON.stringify(payload)
+              });
+              const data = await res.json();
+
+              if (!res.ok || (!data.success && data.status !== 'placed')) {
+                throw new Error(data.message || 'Payment processing failed.');
+              }
+
+              // Clear cart on successful order
+              window.kayaCart.clear();
+
+              const orderId = data.order_id || data.data?.order_number || data.data?.id || data.data?.mongo_id;
+              if (orderId) {
+                window.location.href = `/orders/${orderId}/`;
+              } else {
+                window.location.href = '/dashboard/';
+              }
+            } catch (err) {
+              window.kayaToast.show(err.message, 'error');
+            }
+          }
+        });
+      });
+    }
+  });
+</script>
+{% endblock %}

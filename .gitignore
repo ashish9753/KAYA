@@ -1,0 +1,56 @@
+# Dependencies
+node_modules/
+*/node_modules/
+Frontend/node_modules/
+Backend/node_modules/
+client/node_modules/
+server/node_modules/
+
+# Production builds
+dist/
+Frontend/dist/
+client/dist/
+
+# Environment files with secrets
+.env
+.env.*
+*.env
+Backend/.env
+Backend/.env.*
+Frontend/.env
+Frontend/.env.*
+!.env.example
+!Backend/.env.example
+
+# Local MongoDB data & system temp
+.mongodb_data/
+server/data/
+server/uploads/
+*.log
+scratch/
+step_*.txt
+
+# System files & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Legacy backup
+_legacy_laravel_backup/
+Backend_node_backup/
+
+# Python & Django
+staticfiles/
+Backend/staticfiles/
+__pycache__/
+*.py[cod]
+*$py.class
+Backend/db.sqlite3
+Backend/backup_local_mongodb/
+Backend/uploads/
+*.sqlite3-journal
+.venv/
+env/
+venv/
+ENV/

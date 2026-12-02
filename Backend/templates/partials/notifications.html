@@ -1,0 +1,25 @@
+<!-- Floating Flash Notifications Container -->
+<div id="kaya-notification-container" class="fixed top-24 left-1/2 -translate-x-1/2 z-[99999] w-[92%] max-w-md pointer-events-auto transition-all shadow-2xl">
+  {% if messages %}
+    {% for message in messages %}
+      <div
+        class="flash-message-item flex items-center justify-between gap-3 px-5 py-3.5 rounded-2xl backdrop-blur-xl border transition-colors duration-300 mb-2 {% if message.tags == 'error' %}bg-white/95 dark:bg-rose-950/95 border-rose-500/30 dark:border-rose-500/30 text-stone-900 dark:text-rose-100 shadow-[0_10px_35px_rgba(244,63,94,0.18)] dark:shadow-[0_10px_35px_rgba(159,18,57,0.45)]{% else %}bg-white/95 dark:bg-stone-900/95 border-emerald-600/30 dark:border-white/20 text-stone-900 dark:text-white shadow-[0_10px_35px_rgba(16,185,129,0.18)] dark:shadow-[0_10px_35px_rgba(0,0,0,0.5)]{% endif %}"
+      >
+        <div class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-[22px] font-bold {% if message.tags == 'error' %}text-rose-600 dark:text-rose-400{% else %}text-emerald-600 dark:text-white{% endif %}">
+            {% if message.tags == 'error' %}error{% else %}check_circle{% endif %}
+          </span>
+          <span class="text-sm font-semibold tracking-wide">{{ message }}</span>
+        </div>
+        <button
+          type="button"
+          onclick="this.closest('.flash-message-item').remove()"
+          class="text-stone-400 hover:text-stone-700 dark:text-stone-300 dark:hover:text-white transition-colors p-1"
+          aria-label="Dismiss notification"
+        >
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+    {% endfor %}
+  {% endif %}
+</div>

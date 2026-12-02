@@ -1,0 +1,584 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Customize {{ product.name }} | KaYa Bespoke Studio{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 md:px-12 py-10">
+  <div class="mb-8">
+    <a
+      href="{% url 'frontend:customize_index' %}"
+      class="inline-flex items-center gap-2 text-stone-500 hover:text-emerald-800 dark:hover:text-white transition-colors font-semibold text-sm mb-4"
+    >
+      <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+      Back to Collection
+    </a>
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div>
+        <span class="inline-block px-3 py-1 mb-2 rounded-full bg-emerald-500/10 dark:bg-white/10 text-emerald-800 dark:text-white font-label-sm uppercase tracking-widest text-[11px] font-bold">
+          Step 2 of 3
+        </span>
+        <h1 class="font-display-xl text-4xl text-primary leading-tight">{{ product.name }}</h1>
+      </div>
+      <div class="bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 px-6 py-3 rounded-2xl">
+        <span class="text-xs uppercase tracking-widest font-semibold text-stone-400 block">Base Price</span>
+        <span class="text-xl font-bold text-emerald-900 dark:text-white">
+          INR {{ product.base_price|floatformat:2 }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <!-- Visualizer Settings Controls -->
+    <div class="lg:col-span-4 bg-white dark:bg-stone-950 p-8 rounded-3xl whisper-shadow border border-stone-100 dark:border-stone-900 space-y-6 h-fit">
+      <h2 class="font-headline-md text-xl text-primary">Visualizer Controls</h2>
+
+      <!-- AI Vector Art Spec Generator Prompt -->
+      <div class="p-5 bg-gradient-to-br from-emerald-950 to-emerald-900 dark:from-stone-900 dark:to-stone-950 text-white rounded-2xl border border-emerald-800/40 dark:border-stone-800 space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-emerald-300 dark:text-white animate-pulse">auto_awesome</span>
+          <h3 class="text-xs uppercase tracking-widest font-bold text-emerald-200 dark:text-white">
+            AI Wall Art Spec Generator
+          </h3>
+        </div>
+        <p class="text-[11px] text-stone-300 leading-relaxed">
+          Type an abstract design prompt, and let Gemini AI create premium vector layouts, matching color palettes,
+          and typographic accents instantly!
+        </p>
+        <div class="flex gap-2">
+          <input
+            type="text"
+            id="aiPromptInput"
+            class="flex-1 bg-white/10 border border-white/20 px-3 py-2.5 rounded-xl text-xs text-white placeholder-white/40 focus:outline-none focus:border-emerald-300 dark:focus:border-white"
+            placeholder="e.g. bohemian abstract sun sunset..."
+          />
+          <button
+            type="button"
+            id="btnGenerateAiArt"
+            class="bg-emerald-500 dark:bg-white text-emerald-950 dark:text-stone-950 px-4 py-2.5 rounded-xl text-xs font-bold hover:bg-emerald-400 dark:hover:bg-stone-200 transition-colors whitespace-nowrap cursor-pointer"
+          >
+            Generate
+          </button>
+        </div>
+      </div>
+
+      <!-- AI Text Feedback (Hidden until generated) -->
+      <div id="aiFeedbackCard" class="hidden p-5 bg-stone-50 dark:bg-stone-900 border border-emerald-500/30 dark:border-stone-800 rounded-2xl space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-emerald-600 dark:text-white text-[18px]">psychology</span>
+          <h3 class="text-xs uppercase tracking-widest font-bold text-emerald-800 dark:text-white">
+            Design Rationale
+          </h3>
+        </div>
+        <div class="text-sm text-stone-600 dark:text-stone-400 space-y-2">
+          <p>
+            <strong class="text-stone-800 dark:text-stone-200">Palette:</strong>
+            <span id="aiPaletteName"></span>
+          </p>
+          <p>
+            <strong class="text-stone-800 dark:text-stone-200">Layout:</strong>
+            <span id="aiLayoutDesc">Minimalist geometric layers.</span>
+          </p>
+          <p>
+            <strong class="text-stone-800 dark:text-stone-200">Typography:</strong>
+            <span id="aiTypoRec">Premium elegant styling.</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Diagnostics Log -->
+      <div class="text-[10px] font-mono border border-emerald-500/30 dark:border-stone-800 p-3 rounded-xl bg-stone-50 dark:bg-stone-900 text-stone-400 space-y-1">
+        <p class="font-bold text-emerald-600 dark:text-white uppercase tracking-widest text-[9px] mb-1">
+          Execution Diagnostics Log:
+        </p>
+        <div id="diagLogContainer" class="max-h-32 overflow-y-auto space-y-1 leading-normal">
+          <p>[System] Diagnostics initialized.</p>
+        </div>
+      </div>
+
+      <form id="saveDesignForm" class="space-y-6">
+        <!-- Color Profile -->
+        <div class="space-y-2">
+          <label class="block text-xs uppercase tracking-widest font-semibold text-stone-400 dark:text-stone-500">
+            Color Profile
+          </label>
+          <div class="flex items-center gap-3">
+            <input
+              type="color"
+              id="colorPicker"
+              value="{{ initial_color }}"
+              class="w-14 h-12 bg-transparent border-0 cursor-pointer rounded-xl p-0"
+            />
+            <div class="flex-1 flex gap-1.5 flex-wrap">
+              <button type="button" data-color="#064e3b" class="color-preset w-7 h-7 rounded-full border border-white/20 shadow-md cursor-pointer" style="background-color: #064e3b;"></button>
+              <button type="button" data-color="#78350f" class="color-preset w-7 h-7 rounded-full border border-white/20 shadow-md cursor-pointer" style="background-color: #78350f;"></button>
+              <button type="button" data-color="#1e3a8a" class="color-preset w-7 h-7 rounded-full border border-white/20 shadow-md cursor-pointer" style="background-color: #1e3a8a;"></button>
+              <button type="button" data-color="#1c1917" class="color-preset w-7 h-7 rounded-full border border-white/20 shadow-md cursor-pointer" style="background-color: #1c1917;"></button>
+              <button type="button" data-color="#fef3c7" class="color-preset w-7 h-7 rounded-full border border-white/20 shadow-md cursor-pointer" style="background-color: #fef3c7;"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Decor Scale -->
+        <div class="space-y-2.5">
+          <div class="flex justify-between items-center text-xs uppercase tracking-widest font-semibold text-stone-500 dark:text-stone-400">
+            <span>Interactive Decor Scale</span>
+            <span id="scaleLabel" class="font-bold text-xs px-2.5 py-0.5 rounded-md bg-stone-100 dark:bg-stone-800 text-stone-800 dark:text-white border border-stone-200 dark:border-stone-700">
+              100%
+            </span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <button
+              type="button"
+              id="scaleMinusBtn"
+              class="w-7 h-7 rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700 flex items-center justify-center font-bold text-sm border border-stone-200 dark:border-stone-700 transition-colors shrink-0 cursor-pointer"
+              title="Decrease scale by 5%"
+            >
+              −
+            </button>
+            <input
+              type="range"
+              id="scaleSlider"
+              min="10"
+              max="100"
+              value="100"
+              class="luxury-range w-full cursor-pointer"
+            />
+            <button
+              type="button"
+              id="scalePlusBtn"
+              class="w-7 h-7 rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700 flex items-center justify-center font-bold text-sm border border-stone-200 dark:border-stone-700 transition-colors shrink-0 cursor-pointer"
+              title="Increase scale by 5%"
+            >
+              +
+            </button>
+          </div>
+          <div class="flex items-center justify-between gap-1.5 pt-0.5">
+            <button type="button" data-scale="25" class="scale-preset flex-1 py-1 rounded-md text-[10px] font-bold border transition-colors bg-stone-50 dark:bg-stone-900 text-stone-600 dark:text-stone-400 border-stone-200 dark:border-stone-800 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer">25%</button>
+            <button type="button" data-scale="50" class="scale-preset flex-1 py-1 rounded-md text-[10px] font-bold border transition-colors bg-stone-50 dark:bg-stone-900 text-stone-600 dark:text-stone-400 border-stone-200 dark:border-stone-800 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer">50%</button>
+            <button type="button" data-scale="75" class="scale-preset flex-1 py-1 rounded-md text-[10px] font-bold border transition-colors bg-stone-50 dark:bg-stone-900 text-stone-600 dark:text-stone-400 border-stone-200 dark:border-stone-800 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer">75%</button>
+            <button type="button" data-scale="100" class="scale-preset flex-1 py-1 rounded-md text-[10px] font-bold border transition-colors bg-emerald-950 text-white border-emerald-950 dark:bg-white dark:text-stone-950 dark:border-white cursor-pointer">100%</button>
+          </div>
+        </div>
+
+        <!-- Dimensions & Proportions -->
+        <div class="space-y-2">
+          <label class="block text-xs uppercase tracking-widest font-semibold text-stone-400 dark:text-stone-500">
+            Dimensions & Proportions
+          </label>
+          <select
+            id="sizeSelect"
+            class="w-full bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 px-4 py-3 rounded-xl focus:outline-none focus:border-emerald-600 dark:focus:border-white transition-colors text-stone-900 dark:text-white text-xs font-semibold"
+          >
+            <option value="A4" {% if initial_size == 'A4' %}selected{% endif %}>Compact A4 (21.0 × 29.7 cm)</option>
+            <option value="A3" {% if not initial_size or initial_size == 'A3' %}selected{% endif %}>Gallery Standard A3 (29.7 × 42.0 cm)</option>
+            <option value="A2" {% if initial_size == 'A2' %}selected{% endif %}>Statement A2 (42.0 × 59.4 cm)</option>
+            <option value="Square" {% if initial_size == 'Square' %}selected{% endif %}>Harmonic Square (40.0 × 40.0 cm)</option>
+            <option value="Panoramic" {% if initial_size == 'Panoramic' %}selected{% endif %}>Panoramic Horizon (60.0 × 30.0 cm)</option>
+            <option value="Custom" {% if initial_size == 'Custom' %}selected{% endif %}>Bespoke Custom Size</option>
+          </select>
+        </div>
+
+        <div id="customDimsContainer" class="{% if initial_size != 'Custom' %}hidden{% endif %} grid grid-cols-2 gap-3 p-3 bg-stone-50 dark:bg-stone-900/50 rounded-xl border border-stone-200 dark:border-stone-800">
+          <div>
+            <label class="block text-[10px] uppercase tracking-wider font-semibold text-stone-400">Width (cm)</label>
+            <input type="number" id="customWidthInput" min="15" max="150" value="40" class="w-full bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 px-3 py-1.5 rounded-lg text-xs" />
+          </div>
+          <div>
+            <label class="block text-[10px] uppercase tracking-wider font-semibold text-stone-400">Height (cm)</label>
+            <input type="number" id="customHeightInput" min="15" max="150" value="50" class="w-full bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 px-3 py-1.5 rounded-lg text-xs" />
+          </div>
+        </div>
+
+        <!-- Frame Moulding for Wall Decor -->
+        {% if product.category == 'Wall Decor' %}
+        <div class="space-y-2">
+          <label class="block text-xs uppercase tracking-widest font-semibold text-stone-400 dark:text-stone-500">
+            Frame Moulding
+          </label>
+          <select
+            id="frameStyleSelect"
+            class="w-full bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 px-4 py-3 rounded-xl focus:outline-none focus:border-emerald-600 dark:focus:border-white transition-colors text-stone-900 dark:text-white"
+          >
+            <option value="black" {% if initial_frame == 'black' %}selected{% endif %}>Charcoal Ash (Deep Black)</option>
+            <option value="oak" {% if initial_frame == 'oak' %}selected{% endif %}>Raw Oak (Warm Natural)</option>
+            <option value="gold" {% if initial_frame == 'gold' %}selected{% endif %}>Bespoke Gold (Metallic Brass)</option>
+            <option value="white" {% if initial_frame == 'white' %}selected{% endif %}>Gallery White (Satin Lacquer)</option>
+            <option value="none" {% if initial_frame == 'none' %}selected{% endif %}>Borderless Canvas Wrap</option>
+          </select>
+        </div>
+        {% endif %}
+
+        <!-- Room Scene Backdrop -->
+        <div class="space-y-2">
+          <label class="block text-xs uppercase tracking-widest font-semibold text-stone-400 dark:text-stone-500">
+            Room Scene Backdrop
+          </label>
+          <div class="grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              data-backdrop="living"
+              class="backdrop-btn px-3 py-2 rounded-xl text-xs font-semibold transition-all bg-emerald-950 dark:bg-white text-white dark:text-stone-950 border border-emerald-800 dark:border-white cursor-pointer"
+            >
+              Living Room
+            </button>
+            <button
+              type="button"
+              data-backdrop="bedroom"
+              class="backdrop-btn px-3 py-2 rounded-xl text-xs font-semibold transition-all bg-stone-50 dark:bg-stone-900 text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 border border-stone-200 dark:border-stone-800 cursor-pointer"
+            >
+              Bedroom
+            </button>
+            <button
+              type="button"
+              data-backdrop="office"
+              class="backdrop-btn px-3 py-2 rounded-xl text-xs font-semibold transition-all bg-stone-50 dark:bg-stone-900 text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 border border-stone-200 dark:border-stone-800 cursor-pointer"
+            >
+              Study Office
+            </button>
+          </div>
+        </div>
+
+        <!-- Upload Room Overlay -->
+        <div class="space-y-2">
+          <label class="block text-xs uppercase tracking-widest font-semibold text-stone-400 dark:text-stone-500">
+            Upload Room Overlay
+          </label>
+          <input
+            type="file"
+            id="roomImageInput"
+            accept="image/*"
+            class="text-sm file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-950 dark:file:bg-white file:text-white dark:file:text-stone-950 hover:file:opacity-90 cursor-pointer"
+          />
+        </div>
+
+        <!-- Submit Button -->
+        <button
+          type="submit"
+          id="btnSaveDesign"
+          class="w-full bg-emerald-900 dark:bg-white dark:text-stone-950 text-white px-6 py-4 rounded-xl font-semibold hover:bg-emerald-800 dark:hover:bg-stone-200 shadow-[0_0_20px_rgba(6,78,59,0.3)] transition-all flex justify-center items-center gap-2 mt-4 cursor-pointer"
+        >
+          <span>Save Design & Preview</span>
+          <span class="material-symbols-outlined text-[20px]">design_services</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Canvas Showcase Card -->
+    <div class="lg:col-span-8 lg:sticky lg:top-6 bg-white dark:bg-stone-950 p-8 rounded-3xl whisper-shadow border border-stone-100 dark:border-stone-900 flex flex-col gap-6 h-fit">
+      <div>
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="font-headline-md text-xl text-primary">Room Visualizer</h2>
+          <span class="flex items-center gap-1.5 text-xs font-bold text-emerald-800 dark:text-white bg-emerald-500/10 dark:bg-white/10 px-3 py-1 rounded-full">
+            <span class="w-2 h-2 rounded-full bg-emerald-600 dark:bg-white animate-ping"></span>
+            Real-time Rendering
+          </span>
+        </div>
+
+        <div class="relative rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-800 bg-stone-100 whisper-shadow">
+          <canvas
+            id="designCanvas"
+            width="760"
+            height="490"
+            class="w-full h-auto block cursor-grab active:cursor-grabbing"
+          ></canvas>
+
+          <!-- Loader overlay -->
+          <div id="aiLoaderOverlay" class="hidden absolute inset-0 bg-emerald-950/80 backdrop-blur-md flex flex-col items-center justify-center text-center text-white space-y-4">
+            <span class="material-symbols-outlined text-[48px] animate-spin text-emerald-300">schema</span>
+            <div>
+              <h4 id="loaderTitle" class="font-bold text-base">Launching AI Curation...</h4>
+              <p id="loaderMsg" class="text-xs text-stone-300 mt-1 font-mono">Connecting to Gemini API...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/customize-studio.js' %}"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const productData = {{ product_json|safe }};
+    const initialColor = "{{ initial_color }}";
+    const initialFrame = "{{ initial_frame }}";
+    const initialSize = "{{ initial_size }}";
+
+    const studio = new window.CustomizeStudio('designCanvas', productData, {
+      color: initialColor,
+      frameStyle: initialFrame,
+      size: initialSize,
+      scale: 100,
+      backdrop: 'living'
+    });
+
+    // Logging helper
+    const diagLog = document.getElementById('diagLogContainer');
+    function addDiag(msg) {
+      if (!diagLog) return;
+      const time = new Date().toLocaleTimeString();
+      const p = document.createElement('p');
+      p.textContent = `[${time}] ${msg}`;
+      diagLog.appendChild(p);
+      diagLog.scrollTop = diagLog.scrollHeight;
+    }
+
+    // Color picker & presets
+    const colorPicker = document.getElementById('colorPicker');
+    if (colorPicker) {
+      colorPicker.addEventListener('input', function (e) {
+        studio.setColor(e.target.value);
+      });
+    }
+
+    document.querySelectorAll('.color-preset').forEach(btn => {
+      btn.addEventListener('click', function () {
+        const hex = this.getAttribute('data-color');
+        if (colorPicker) colorPicker.value = hex;
+        studio.setColor(hex);
+      });
+    });
+
+    // Scale controls
+    const scaleSlider = document.getElementById('scaleSlider');
+    const scaleLabel = document.getElementById('scaleLabel');
+    const scaleMinusBtn = document.getElementById('scaleMinusBtn');
+    const scalePlusBtn = document.getElementById('scalePlusBtn');
+    const scalePresets = document.querySelectorAll('.scale-preset');
+
+    function updateScale(val) {
+      val = Math.max(10, Math.min(100, Number(val)));
+      if (scaleSlider) scaleSlider.value = val;
+      if (scaleLabel) scaleLabel.textContent = `${val}%`;
+      studio.setScale(val);
+
+      scalePresets.forEach(btn => {
+        const pVal = Number(btn.getAttribute('data-scale'));
+        if (pVal === val) {
+          btn.className = 'scale-preset flex-1 py-1 rounded-md text-[10px] font-bold border transition-colors bg-emerald-950 text-white border-emerald-950 dark:bg-white dark:text-stone-950 dark:border-white cursor-pointer';
+        } else {
+          btn.className = 'scale-preset flex-1 py-1 rounded-md text-[10px] font-bold border transition-colors bg-stone-50 dark:bg-stone-900 text-stone-600 dark:text-stone-400 border-stone-200 dark:border-stone-800 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer';
+        }
+      });
+    }
+
+    if (scaleSlider) {
+      scaleSlider.addEventListener('input', (e) => updateScale(e.target.value));
+    }
+    if (scaleMinusBtn) {
+      scaleMinusBtn.addEventListener('click', () => updateScale(Number(scaleSlider.value) - 5));
+    }
+    if (scalePlusBtn) {
+      scalePlusBtn.addEventListener('click', () => updateScale(Number(scaleSlider.value) + 5));
+    }
+    scalePresets.forEach(btn => {
+      btn.addEventListener('click', () => updateScale(btn.getAttribute('data-scale')));
+    });
+
+    // Dimensions / Size Selection
+    const sizeSelect = document.getElementById('sizeSelect');
+    const customDims = document.getElementById('customDimsContainer');
+    const customW = document.getElementById('customWidthInput');
+    const customH = document.getElementById('customHeightInput');
+
+    if (sizeSelect) {
+      sizeSelect.addEventListener('change', (e) => {
+        const val = e.target.value;
+        if (customDims) {
+          if (val === 'Custom') customDims.classList.remove('hidden');
+          else customDims.classList.add('hidden');
+        }
+        if (val === 'Custom') {
+          studio.setCustomDimensions(Number(customW?.value || 40), Number(customH?.value || 50));
+        } else {
+          studio.setSize(val);
+        }
+      });
+    }
+
+    function updateCustomDims() {
+      if (sizeSelect && sizeSelect.value === 'Custom') {
+        studio.setCustomDimensions(Number(customW?.value || 40), Number(customH?.value || 50));
+      }
+    }
+    if (customW) customW.addEventListener('input', updateCustomDims);
+    if (customH) customH.addEventListener('input', updateCustomDims);
+
+    // Frame Moulding
+    const frameSelect = document.getElementById('frameStyleSelect');
+    if (frameSelect) {
+      frameSelect.addEventListener('change', (e) => {
+        studio.setFrameStyle(e.target.value);
+      });
+    }
+
+    // Backdrop Buttons
+    const backdropBtns = document.querySelectorAll('.backdrop-btn');
+    backdropBtns.forEach(btn => {
+      btn.addEventListener('click', function () {
+        const key = this.getAttribute('data-backdrop');
+        studio.setBackdrop(key);
+
+        backdropBtns.forEach(b => {
+          if (b === this) {
+            b.className = 'backdrop-btn px-3 py-2 rounded-xl text-xs font-semibold transition-all bg-emerald-950 dark:bg-white text-white dark:text-stone-950 border border-emerald-800 dark:border-white cursor-pointer';
+          } else {
+            b.className = 'backdrop-btn px-3 py-2 rounded-xl text-xs font-semibold transition-all bg-stone-50 dark:bg-stone-900 text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 border border-stone-200 dark:border-stone-800 cursor-pointer';
+          }
+        });
+      });
+    });
+
+    // Upload Room Image
+    const roomInput = document.getElementById('roomImageInput');
+    let uploadedFile = null;
+    if (roomInput) {
+      roomInput.addEventListener('change', function (e) {
+        const file = e.target.files[0];
+        if (file) {
+          uploadedFile = file;
+          studio.setUploadedRoom(file);
+          addDiag('Room photo loaded.');
+        }
+      });
+    }
+
+    // AI Art Spec Generator
+    const aiPromptInput = document.getElementById('aiPromptInput');
+    const btnGenerateAiArt = document.getElementById('btnGenerateAiArt');
+    const aiLoaderOverlay = document.getElementById('aiLoaderOverlay');
+    const loaderTitle = document.getElementById('loaderTitle');
+    const loaderMsg = document.getElementById('loaderMsg');
+    const aiFeedbackCard = document.getElementById('aiFeedbackCard');
+    const aiPaletteName = document.getElementById('aiPaletteName');
+    const aiLayoutDesc = document.getElementById('aiLayoutDesc');
+    const aiTypoRec = document.getElementById('aiTypoRec');
+
+    async function handleGenerateAi() {
+      const prompt = (aiPromptInput ? aiPromptInput.value : '').trim();
+      if (!prompt) {
+        window.kayaToast.show('Please enter a creative design theme prompt first.', 'error');
+        return;
+      }
+
+      if (aiLoaderOverlay) aiLoaderOverlay.classList.remove('hidden');
+      if (loaderTitle) loaderTitle.textContent = 'Launching AI Curation...';
+      if (loaderMsg) loaderMsg.textContent = 'Connecting to Gemini API...';
+      addDiag(`AI Generation requested: "${prompt}"`);
+
+      try {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+        const headers = {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': csrfToken,
+          ...window.kayaAuth.getAuthHeader()
+        };
+
+        const res = await fetch('/api/ai/generate-art', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ prompt })
+        });
+        const data = await res.json();
+
+        if (!res.ok || (!data.success && data.status !== 'success' && !data.data)) {
+          throw new Error(data.message || 'AI generation failed');
+        }
+
+        const spec = data.data;
+        addDiag(`Gemini Spec parsed. Palette: ${spec.palette_name || 'N/A'}`);
+
+        if (spec.shape_color) {
+          if (colorPicker) colorPicker.value = spec.shape_color;
+          studio.setColor(spec.shape_color);
+        }
+        if (spec.curated_frame && spec.curated_frame !== 'none' && frameSelect) {
+          frameSelect.value = spec.curated_frame;
+          studio.setFrameStyle(spec.curated_frame);
+        }
+
+        studio.setAiSpec(spec);
+
+        if (aiFeedbackCard) {
+          aiFeedbackCard.classList.remove('hidden');
+          if (aiPaletteName) aiPaletteName.textContent = spec.palette_name || 'Artisan Custom';
+          if (aiLayoutDesc) aiLayoutDesc.textContent = spec.layout_description || 'Minimalist geometric layers.';
+          if (aiTypoRec) aiTypoRec.textContent = spec.typography_recommendation || 'Premium elegant styling.';
+        }
+
+        window.kayaToast.show('Bespoke AI artwork generated successfully!', 'success');
+      } catch (err) {
+        addDiag(`AI Error: ${err.message}`);
+        window.kayaToast.show(err.message, 'error');
+      } finally {
+        if (aiLoaderOverlay) aiLoaderOverlay.classList.add('hidden');
+      }
+    }
+
+    if (btnGenerateAiArt) {
+      btnGenerateAiArt.addEventListener('click', handleGenerateAi);
+    }
+    if (aiPromptInput) {
+      aiPromptInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleGenerateAi();
+        }
+      });
+    }
+
+    // Save Design Form Submission
+    const saveForm = document.getElementById('saveDesignForm');
+    if (saveForm) {
+      saveForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const saveBtn = document.getElementById('btnSaveDesign');
+        if (saveBtn) {
+          saveBtn.disabled = true;
+          saveBtn.classList.add('opacity-75');
+        }
+
+        try {
+          const payload = studio.getDesignPayload();
+          const formData = new FormData();
+          formData.append('product_id', productData.mongo_id || productData.id);
+          formData.append('design_json', JSON.stringify(payload));
+          if (uploadedFile) {
+            formData.append('room_image', uploadedFile);
+          }
+
+          const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+          const headers = {
+            'X-CSRFToken': csrfToken,
+            ...window.kayaAuth.getAuthHeader()
+          };
+
+          const res = await fetch('/api/designs', {
+            method: 'POST',
+            headers,
+            body: formData
+          });
+          const data = await res.json();
+
+          if (!res.ok || (!data.design_id && !data.success && data.status !== 'saved')) {
+            throw new Error(data.message || 'Failed to save design.');
+          }
+
+          const designId = data.design_id || data.data?.id || data.data?.mongo_id;
+          window.location.href = `/designs/${designId}/preview/`;
+        } catch (err) {
+          window.kayaToast.show(err.message, 'error');
+          if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.classList.remove('opacity-75');
+          }
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

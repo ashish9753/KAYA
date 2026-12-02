@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}KaYa — Personalisation Studio · Step 1: Choose Your Canvas{% endblock %}
+
+{% block content %}
+<div>
+  <!-- Hero / Workflow Header -->
+  <section class="relative overflow-hidden bg-gradient-to-br from-emerald-950 via-emerald-900 to-stone-900 text-white">
+    <div class="absolute top-0 right-0 w-[600px] h-[600px] rounded-full bg-emerald-700/20 -translate-y-1/2 translate-x-1/3 blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full bg-amber-900/20 translate-y-1/2 -translate-x-1/4 blur-3xl pointer-events-none"></div>
+
+    <div class="relative max-w-7xl mx-auto px-6 md:px-12 py-20 md:py-28">
+      <div class="max-w-4xl">
+        <h1 class="font-display-xl text-4xl md:text-5xl lg:text-6xl leading-tight font-bold mb-5 text-white">
+          Design Your<br />
+          <span class="text-emerald-300">Perfect Space</span>
+        </h1>
+        <p class="text-emerald-100/70 text-base md:text-lg leading-relaxed max-w-2xl mb-8">
+          Choose a base piece, then our AI-powered canvas lets you customise every detail — colours, textures, patterns, and more — before it's handcrafted to order.
+        </p>
+
+        <!-- How Personalisation Works — 3-Step Flow -->
+        <div class="mt-8 pt-2">
+          <div class="mb-4">
+            <h2 class="text-xl md:text-2xl font-bold text-white tracking-tight mb-1">
+              How Personalisation Works
+            </h2>
+            <p class="text-emerald-100/70 text-xs">Three simple steps to your one-of-a-kind piece</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div class="flex flex-col items-center text-center p-4 bg-white text-stone-900 rounded-2xl border border-stone-100 shadow-md transition-transform hover:-translate-y-0.5">
+              <div class="w-9 h-9 rounded-xl bg-black text-white flex items-center justify-center mb-2.5 shadow-sm">
+                <span class="material-symbols-outlined text-[19px] text-white">looks_one</span>
+              </div>
+              <h3 class="font-bold text-stone-900 text-xs md:text-sm mb-1">Choose a Base Product</h3>
+              <p class="text-stone-500 text-[11px] leading-relaxed">Browse the collection below and select any piece to open the Live Studio.</p>
+            </div>
+
+            <div class="flex flex-col items-center text-center p-4 bg-white text-stone-900 rounded-2xl border border-stone-100 shadow-md transition-transform hover:-translate-y-0.5">
+              <div class="w-9 h-9 rounded-xl bg-black text-white flex items-center justify-center mb-2.5 shadow-sm">
+                <span class="material-symbols-outlined text-[19px] text-white">looks_two</span>
+              </div>
+              <h3 class="font-bold text-stone-900 text-xs md:text-sm mb-1">Customise with AI</h3>
+              <p class="text-stone-500 text-[11px] leading-relaxed">Use our AI-powered canvas to adjust colours, textures, and scales in real time.</p>
+            </div>
+
+            <div class="flex flex-col items-center text-center p-4 bg-white text-stone-900 rounded-2xl border border-stone-100 shadow-md transition-transform hover:-translate-y-0.5">
+              <div class="w-9 h-9 rounded-xl bg-black text-white flex items-center justify-center mb-2.5 shadow-sm">
+                <span class="material-symbols-outlined text-[19px] text-white">looks_3</span>
+              </div>
+              <h3 class="font-bold text-stone-900 text-xs md:text-sm mb-1">Handcrafted &amp; Delivered</h3>
+              <p class="text-stone-500 text-[11px] leading-relaxed">Your unique design is handcrafted by our artisans and delivered free within 3–5 business days.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 1 — Choose Your Canvas -->
+  <section class="py-16 md:py-20 max-w-7xl mx-auto px-6 md:px-12">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-12">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 mb-3 rounded-full bg-amber-500/10 text-amber-800 dark:text-amber-300 text-[11px] font-bold uppercase tracking-widest border border-amber-500/20">
+          <span class="material-symbols-outlined text-[12px]">looks_one</span>
+          Step 1 of 3
+        </div>
+        <h2 class="text-3xl md:text-4xl font-bold text-emerald-950 dark:text-white font-display-xl leading-tight">
+          Choose Your Canvas
+        </h2>
+        <p class="text-stone-500 dark:text-stone-400 mt-2 max-w-md text-sm leading-relaxed">
+          Select any piece below to open the Live Personalisation Canvas and begin crafting your unique design.
+        </p>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="flex flex-wrap gap-2" id="customizeFilterPills">
+        <button
+          type="button"
+          onclick="window.kayaCustomizeIndex.filter('all', this)"
+          class="cf-btn px-4 py-2 rounded-full text-xs font-semibold transition-all bg-emerald-950 dark:bg-white text-white dark:text-stone-950 shadow"
+          data-cf="all"
+        >
+          All Pieces
+        </button>
+        <button
+          type="button"
+          onclick="window.kayaCustomizeIndex.filter('Wall Decor', this)"
+          class="cf-btn px-4 py-2 rounded-full text-xs font-semibold transition-all bg-stone-50 dark:bg-stone-900 text-stone-500 hover:text-emerald-800 dark:hover:text-white border border-stone-200/60 dark:border-stone-800"
+          data-cf="Wall Decor"
+        >
+          Wall Décor
+        </button>
+        <button
+          type="button"
+          onclick="window.kayaCustomizeIndex.filter('Lighting', this)"
+          class="cf-btn px-4 py-2 rounded-full text-xs font-semibold transition-all bg-stone-50 dark:bg-stone-900 text-stone-500 hover:text-emerald-800 dark:hover:text-white border border-stone-200/60 dark:border-stone-800"
+          data-cf="Lighting"
+        >
+          Lighting
+        </button>
+        <button
+          type="button"
+          onclick="window.kayaCustomizeIndex.filter('Soft Furnishings', this)"
+          class="cf-btn px-4 py-2 rounded-full text-xs font-semibold transition-all bg-stone-50 dark:bg-stone-900 text-stone-500 hover:text-emerald-800 dark:hover:text-white border border-stone-200/60 dark:border-stone-800"
+          data-cf="Soft Furnishings"
+        >
+          Soft Goods
+        </button>
+        <button
+          type="button"
+          onclick="window.kayaCustomizeIndex.filter('Decorative Accents', this)"
+          class="cf-btn px-4 py-2 rounded-full text-xs font-semibold transition-all bg-stone-50 dark:bg-stone-900 text-stone-500 hover:text-emerald-800 dark:hover:text-white border border-stone-200/60 dark:border-stone-800"
+          data-cf="Decorative Accents"
+        >
+          Accents
+        </button>
+        <button
+          type="button"
+          onclick="window.kayaCustomizeIndex.filter('Rugs & Mats', this)"
+          class="cf-btn px-4 py-2 rounded-full text-xs font-semibold transition-all bg-stone-50 dark:bg-stone-900 text-stone-500 hover:text-emerald-800 dark:hover:text-white border border-stone-200/60 dark:border-stone-800"
+          data-cf="Rugs & Mats"
+        >
+          Rugs
+        </button>
+      </div>
+    </div>
+
+    <!-- Products Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8" id="customizeGrid">
+      {% for product in products %}
+        <div
+          class="customize-card group flex flex-col bg-white dark:bg-stone-950 rounded-3xl overflow-hidden border border-stone-100 dark:border-stone-800 whisper-shadow transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_30px_60px_-15px_rgba(6,78,59,0.2)]"
+          data-category="{{ product.category|default:'Wall Decor' }}"
+        >
+          <div class="relative aspect-[4/3] overflow-hidden bg-stone-100 dark:bg-stone-900 shrink-0">
+            <img
+              src="{{ product.image_path|default:'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=700&q=80' }}"
+              alt="{{ product.name }}"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+              onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=700&q=80';"
+              loading="lazy"
+            />
+
+            {% if product.in_stock %}
+              <a
+                href="{% url 'frontend:customize_product' product.id %}"
+                class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-5"
+              >
+                <span class="text-white text-xs font-semibold flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-[16px]">touch_app</span>
+                  Click to personalise
+                </span>
+              </a>
+            {% else %}
+              <div class="absolute inset-0 bg-stone-900/40 backdrop-blur-[2px] z-20 flex items-center justify-center transition-all duration-300">
+                <span class="px-4 py-2 border border-white/20 bg-white/10 backdrop-blur-md text-white font-label-sm text-[11px] uppercase tracking-[0.2em] rounded-md shadow-lg">
+                  Crafting Soon
+                </span>
+              </div>
+            {% endif %}
+
+            <span
+              class="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 bg-white/95 dark:bg-stone-900/95 rounded-full shadow-sm border border-stone-200/50 dark:border-stone-800 text-[9px] font-bold uppercase tracking-wider"
+            >
+              <span class="material-symbols-outlined text-[11px] {% if product.category == 'Lighting' %}text-amber-600{% elif product.category == 'Wall Decor' %}text-violet-600{% elif product.category == 'Soft Furnishings' %}text-sky-600{% elif product.category == 'Decorative Accents' %}text-emerald-600 dark:text-white{% elif product.category == 'Rugs & Mats' %}text-rose-600{% else %}text-stone-600{% endif %}">
+                {% if product.category == 'Lighting' %}light_mode{% elif product.category == 'Wall Decor' %}imagesmode{% elif product.category == 'Soft Furnishings' %}weekend{% elif product.category == 'Decorative Accents' %}potted_plant{% elif product.category == 'Rugs & Mats' %}crop_square{% else %}auto_awesome{% endif %}
+              </span>
+              <span class="text-stone-700 dark:text-stone-300">{{ product.category|default:"Wall Décor" }}</span>
+            </span>
+          </div>
+
+          <div class="p-6 flex flex-col flex-1">
+            <div class="flex justify-between items-start gap-2 mb-2">
+              <h3 class="font-bold text-stone-900 dark:text-white text-base leading-snug">{{ product.name }}</h3>
+              <span class="text-emerald-900 dark:text-white font-extrabold text-sm whitespace-nowrap shrink-0">
+                ₹{{ product.base_price|floatformat:0 }}
+              </span>
+            </div>
+            <p class="text-stone-400 text-xs leading-relaxed mb-5 line-clamp-2 flex-1">{{ product.description }}</p>
+
+            {% if product.in_stock %}
+              <a
+                href="{% url 'frontend:customize_product' product.id %}"
+                class="w-full py-3.5 rounded-2xl bg-emerald-950 dark:bg-white text-white dark:text-stone-950 font-bold text-xs hover:bg-emerald-800 dark:hover:bg-stone-200 transition-all duration-200 flex justify-center items-center gap-2 shadow-[0_4px_12px_rgba(6,78,59,0.25)] group-hover:shadow-[0_6px_20px_rgba(6,78,59,0.35)]"
+              >
+                <span class="material-symbols-outlined text-[18px]">brush</span>
+                Start Personalising
+              </a>
+            {% else %}
+              <button
+                type="button"
+                disabled
+                class="w-full py-3.5 rounded-2xl bg-stone-100 dark:bg-stone-900/50 text-stone-400 font-bold text-xs cursor-not-allowed opacity-60 flex justify-center items-center gap-2 border border-stone-200/40"
+              >
+                <span class="material-symbols-outlined text-[18px]">block</span>
+                Temporarily Unavailable
+              </button>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.kayaCustomizeIndex = {
+    filter: function (cat, btn) {
+      document.querySelectorAll('.cf-btn').forEach((b) => {
+        b.className = 'cf-btn px-4 py-2 rounded-full text-xs font-semibold transition-all bg-stone-50 dark:bg-stone-900 text-stone-500 hover:text-emerald-800 dark:hover:text-white border border-stone-200/60 dark:border-stone-800';
+      });
+      if (btn) {
+        btn.className = 'cf-btn px-4 py-2 rounded-full text-xs font-semibold transition-all bg-emerald-950 dark:bg-white text-white dark:text-stone-950 shadow';
+      }
+
+      document.querySelectorAll('.customize-card').forEach((card) => {
+        const cardCat = card.getAttribute('data-category');
+        if (cat === 'all' || cardCat === cat) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    }
+  };
+</script>
+{% endblock %}

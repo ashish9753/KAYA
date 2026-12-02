@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Verify Code | KaYa Bespoke Home Décor{% endblock %}
+
+{% block content %}
+<div
+  class="min-h-[80vh] flex items-center justify-center relative py-12 bg-stone-900"
+  style="background-image: url('https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=2000&q=80'); background-size: cover; background-position: center;"
+>
+  <div class="absolute inset-0 bg-black/40 backdrop-blur-[2px]"></div>
+
+  <div class="relative w-full max-w-md mx-auto px-6">
+    <div class="bg-white/10 backdrop-blur-xl p-10 rounded-3xl shadow-2xl border border-white/20 text-white">
+      <div class="text-center mb-8">
+        <div class="w-16 h-16 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-4">
+          <span class="material-symbols-outlined text-[36px]">mark_email_read</span>
+        </div>
+        <h2 class="font-headline-lg text-white text-3xl mb-2">Verify Your Code</h2>
+        <p class="text-white/80 font-body-md text-sm">
+          Enter the 6-digit verification code sent to your email address.
+        </p>
+      </div>
+
+      <form id="verifyOtpPageForm" class="space-y-6">
+        <div>
+          <label class="block font-label-sm text-white/90 mb-2 uppercase tracking-widest text-xs">
+            Email Address
+          </label>
+          <input
+            type="email"
+            id="otpEmail"
+            value="{{ email }}"
+            required
+            class="w-full bg-white/20 border border-white/10 px-5 py-3 rounded-xl focus:outline-none focus:border-white/50 text-white font-mono text-sm"
+            placeholder="yourname@example.com"
+          />
+        </div>
+
+        <div>
+          <label class="block font-label-sm text-white/90 mb-2 uppercase tracking-widest text-xs">
+            6-Digit Verification Code
+          </label>
+          <input
+            type="text"
+            id="otpDigits"
+            required
+            maxlength="6"
+            pattern="[0-9]{6}"
+            placeholder="123456"
+            class="w-full bg-white/20 border border-white/10 px-5 py-4 rounded-xl focus:outline-none focus:border-white/50 text-white text-center text-2xl tracking-[0.5em] font-mono font-bold"
+          />
+        </div>
+
+        <div id="otpPageError" class="hidden text-xs text-rose-300 font-semibold p-3 bg-rose-500/20 border border-rose-500/30 rounded-xl"></div>
+
+        <button
+          type="submit"
+          id="btnSubmitVerifyOtp"
+          class="w-full bg-emerald-900 text-white px-6 py-4 rounded-xl font-semibold hover:bg-emerald-800 shadow-[0_0_20px_rgba(6,78,59,0.4)] transition-all flex justify-center items-center gap-2 cursor-pointer disabled:opacity-50"
+        >
+          <span>Verify &amp; Continue</span>
+          <span class="material-symbols-outlined text-[20px]">check_circle</span>
+        </button>
+
+        <p class="text-center text-xs text-white/70">
+          Didn't receive the email?
+          <button
+            type="button"
+            id="btnResendPageOtp"
+            class="text-white font-bold hover:text-emerald-300 transition-colors underline ml-1 cursor-pointer"
+          >
+            Resend Code
+          </button>
+        </p>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('verifyOtpPageForm');
+    const emailInput = document.getElementById('otpEmail');
+    const digitsInput = document.getElementById('otpDigits');
+    const errorBox = document.getElementById('otpPageError');
+    const btnResend = document.getElementById('btnResendPageOtp');
+
+    if (form) {
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const email = emailInput.value.trim();
+        const otp = digitsInput.value.trim();
+
+        if (!email || !otp || otp.length !== 6) {
+          if (errorBox) {
+            errorBox.textContent = 'Please enter the complete 6-digit code.';
+            errorBox.classList.remove('hidden');
+          }
+          return;
+        }
+
+        const btn = document.getElementById('btnSubmitVerifyOtp');
+        if (btn) btn.disabled = true;
+        if (errorBox) errorBox.classList.add('hidden');
+
+        try {
+          const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+          const res = await fetch('/api/auth/verify-reset-otp', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': csrfToken
+            },
+            body: JSON.stringify({ email, otp })
+          });
+          const data = await res.json();
+
+          if (!res.ok || !data.success) {
+            throw new Error(data.message || 'Invalid or expired verification code.');
+          }
+
+          window.kayaToast.show('Code verified successfully! Redirecting to login...', 'success');
+          setTimeout(() => {
+            window.location.href = `/login/?mode=forgot&email=${encodeURIComponent(email)}`;
+          }, 1000);
+        } catch (err) {
+          if (errorBox) {
+            errorBox.textContent = err.message;
+            errorBox.classList.remove('hidden');
+          }
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      });
+    }
+
+    if (btnResend) {
+      btnResend.addEventListener('click', async function () {
+        const email = emailInput.value.trim();
+        if (!email) {
+          window.kayaToast.show('Please enter your email first.', 'error');
+          return;
+        }
+
+        btnResend.disabled = true;
+        try {
+          const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+          const res = await fetch('/api/auth/forgot-password', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': csrfToken
+            },
+            body: JSON.stringify({ email })
+          });
+          const data = await res.json();
+          window.kayaToast.show(data.message || 'Verification code resent.', 'success');
+        } catch (err) {
+          window.kayaToast.show(err.message, 'error');
+        } finally {
+          setTimeout(() => { btnResend.disabled = false; }, 30000);
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

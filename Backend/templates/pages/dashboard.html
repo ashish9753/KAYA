@@ -1,0 +1,995 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Patron Profile & Orders | KaYa Bespoke Home Décor{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 md:px-12 py-12 min-h-screen">
+  <!-- Header section -->
+  <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-6">
+    <div>
+      <h1 class="font-display-xl text-3xl md:text-4xl text-emerald-950 dark:text-white leading-tight font-extrabold tracking-tight">
+        Profile
+      </h1>
+    </div>
+
+    <div class="flex gap-3">
+      <a
+        href="{% url 'frontend:products' %}"
+        class="px-5 py-2.5 rounded-full border border-stone-200 dark:border-stone-800 text-stone-600 dark:text-stone-300 font-semibold text-xs hover:bg-stone-50 dark:hover:bg-stone-900 transition-colors flex items-center gap-1.5"
+      >
+        <span class="material-symbols-outlined text-[16px]">storefront</span>
+        Showroom
+      </a>
+      <a
+        href="{% url 'frontend:ai_designer' %}"
+        class="px-5 py-2.5 rounded-full bg-emerald-950 dark:bg-white text-white dark:text-stone-950 font-semibold text-xs hover:opacity-90 dark:hover:bg-stone-200 shadow-md flex items-center gap-1.5 transition-all"
+      >
+        <span class="material-symbols-outlined text-[16px]">auto_awesome</span>
+        AI Harmonizer
+      </a>
+    </div>
+  </div>
+
+  <!-- Unified Profile & Orders Section -->
+  <div class="space-y-8">
+    <!-- Top: Profile View Card -->
+    <div class="bg-white dark:bg-stone-950 rounded-2xl p-6 md:p-7 border border-stone-200/90 dark:border-stone-800 shadow-xl dark:shadow-[0_10px_35px_rgba(0,0,0,0.6)] relative overflow-hidden ring-1 ring-black/5 dark:ring-white/5">
+      <div class="absolute top-0 right-0 w-80 h-80 bg-gradient-to-br from-emerald-500/5 via-amber-500/5 to-transparent rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="flex flex-col md:flex-row items-center md:items-start gap-6 relative z-10">
+        <!-- Profile Photo (DP) Display -->
+        <div class="relative group shrink-0">
+          <div id="viewAvatarContainer" class="w-20 h-20 md:w-24 md:h-24 rounded-2xl overflow-hidden bg-stone-100 dark:bg-stone-900 border-2 border-stone-200 dark:border-stone-800 shadow-md flex items-center justify-center">
+            {% if user_data.profile_image %}
+              <img id="viewAvatarImg" src="{{ user_data.profile_image }}" alt="{{ user_data.name }}" class="w-full h-full object-cover" />
+            {% else %}
+              <div id="viewAvatarFallback" class="w-full h-full bg-gradient-to-br from-emerald-950 via-emerald-900 to-stone-900 flex items-center justify-center text-white text-3xl font-extrabold tracking-widest font-serif">
+                {{ user_data.name|default:"K"|slice:":1"|upper }}
+              </div>
+            {% endif %}
+          </div>
+          <span class="absolute -bottom-1.5 -right-1.5 bg-emerald-600 text-white rounded-full p-1 shadow-md flex items-center justify-center border-2 border-white dark:border-stone-950" title="Active Client">
+            <span class="material-symbols-outlined text-[14px]">verified</span>
+          </span>
+        </div>
+
+        <!-- Profile Info Details -->
+        <div class="flex-1 text-center md:text-left space-y-3.5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-center md:justify-start gap-2">
+                <h2 id="viewNameDisplay" class="text-xl md:text-2xl font-extrabold text-stone-900 dark:text-stone-100 font-serif">
+                  {{ user_data.name|default:"Valued Clientele" }}
+                </h2>
+              </div>
+              <p class="text-xs text-stone-500 font-mono mt-0.5 flex items-center justify-center md:justify-start gap-1">
+                <span class="material-symbols-outlined text-[13px] text-stone-400">mail</span>
+                <span>{{ user_data.email }}</span>
+                <span class="ml-1 text-[9px] bg-stone-100 dark:bg-stone-850 text-stone-500 px-1.5 py-0.5 rounded uppercase font-sans font-bold">
+                  Primary ID
+                </span>
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center md:justify-end gap-2 self-center md:self-auto">
+              <!-- Change Password Button -->
+              <button
+                type="button"
+                id="btnTogglePasswordBox"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-bold text-xs transition-all shadow-sm border bg-stone-100 hover:bg-stone-200 dark:bg-stone-900 dark:hover:bg-stone-850 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-800 cursor-pointer"
+              >
+                <span id="pwIcon" class="material-symbols-outlined text-[16px] text-stone-700 dark:text-white">key</span>
+                <span id="pwLabel">Change Password</span>
+              </button>
+
+              <!-- Edit Profile Button -->
+              <button
+                type="button"
+                id="btnToggleEditor"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold text-xs transition-all shadow-sm border bg-emerald-950 hover:bg-emerald-900 dark:bg-white dark:hover:bg-stone-200 text-white dark:text-stone-950 border-transparent cursor-pointer"
+              >
+                <span id="editIcon" class="material-symbols-outlined text-[16px]">edit</span>
+                <span id="editLabel">Edit Profile</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Details Badges Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 text-xs">
+            <div class="bg-stone-50/90 dark:bg-stone-900/80 p-3 rounded-xl border border-stone-200 dark:border-stone-800 shadow-sm">
+              <span class="text-[9px] uppercase font-bold tracking-wider text-stone-400 block mb-0.5">Phone Contact</span>
+              <span id="viewPhoneDisplay" class="font-semibold text-stone-800 dark:text-stone-200 text-xs">
+                {{ user_data.phone|default:"Not configured" }}
+              </span>
+            </div>
+
+            <div class="bg-stone-50/90 dark:bg-stone-900/80 p-3 rounded-xl border border-stone-200 dark:border-stone-800 shadow-sm">
+              <span class="text-[9px] uppercase font-bold tracking-wider text-stone-400 block mb-0.5">Spatial Delivery Location</span>
+              <span id="viewLocationDisplay" class="font-semibold text-stone-800 dark:text-stone-200 truncate block text-xs" title="{{ details_data.address|default:'None' }}">
+                {% if details_data.city %}
+                  {{ details_data.city }}{% if details_data.postal_code %}, {{ details_data.postal_code }}{% endif %}
+                {% else %}
+                  {{ details_data.address|default:"Not specified" }}
+                {% endif %}
+              </span>
+            </div>
+
+            <div class="bg-stone-50/90 dark:bg-stone-900/80 p-3 rounded-xl border border-stone-200 dark:border-stone-800 shadow-sm">
+              <span class="text-[9px] uppercase font-bold tracking-wider text-stone-400 block mb-0.5">Member Since</span>
+              <span class="font-semibold text-stone-800 dark:text-stone-200 text-xs">
+                {{ user_data.created_at|default:"2026 Patron" }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHANGE PASSWORD DIV BOX -->
+    <div
+      id="change-password-div"
+      class="hidden bg-white dark:bg-[#0c0e12] rounded-2xl p-6 sm:p-7 border border-stone-200 dark:border-stone-800 shadow-2xl dark:shadow-[0_12px_45px_rgba(0,0,0,0.75)] space-y-5 ring-1 ring-black/5 dark:ring-white/5"
+    >
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-2.5">
+          <span class="w-1.5 h-6 bg-stone-900 dark:bg-white rounded-full inline-block shrink-0 shadow-[0_0_12px_rgba(255,255,255,0.4)]"></span>
+          <h3 class="text-xl md:text-2xl font-extrabold tracking-tight text-stone-900 dark:text-white font-sans">
+            Change Password
+          </h3>
+        </div>
+        <button
+          type="button"
+          id="btnClosePasswordBox"
+          class="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-900 transition-colors cursor-pointer"
+          title="Close"
+        >
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+
+      <form id="passwordUpdateForm" class="space-y-4">
+        <!-- CURRENT PASSWORD -->
+        <div>
+          <label class="block text-[11px] font-bold tracking-widest text-stone-500 dark:text-stone-400 uppercase mb-1.5">
+            CURRENT PASSWORD
+          </label>
+          <div class="relative">
+            <input
+              type="password"
+              id="currentPasswordInput"
+              required
+              placeholder="Enter your current password"
+              class="w-full px-4 py-2.5 rounded-xl border border-stone-200 dark:border-stone-800/80 bg-stone-50 dark:bg-[#121519] text-stone-900 dark:text-white text-xs focus:outline-none focus:ring-1 focus:ring-stone-900 dark:focus:ring-white focus:border-stone-900 dark:focus:border-white placeholder:text-stone-400 dark:placeholder:text-stone-600 pr-10 transition-all font-mono"
+            />
+            <button
+              type="button"
+              data-target="currentPasswordInput"
+              class="pw-toggle-btn absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 p-1 cursor-pointer"
+            >
+              <span class="material-symbols-outlined text-[17px]">visibility</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2-Column: NEW PASSWORD & CONFIRM PASSWORD -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-[11px] font-bold tracking-widest text-stone-500 dark:text-stone-400 uppercase mb-1.5">
+              NEW PASSWORD
+            </label>
+            <div class="relative">
+              <input
+                type="password"
+                id="newPasswordInput"
+                required
+                minlength="8"
+                placeholder="Enter new password"
+                class="w-full px-4 py-2.5 rounded-xl border border-stone-200 dark:border-stone-800/80 bg-stone-50 dark:bg-[#121519] text-stone-900 dark:text-white text-xs focus:outline-none focus:ring-1 focus:ring-stone-900 dark:focus:ring-white focus:border-stone-900 dark:focus:border-white placeholder:text-stone-400 dark:placeholder:text-stone-600 pr-10 transition-all font-mono"
+              />
+              <button
+                type="button"
+                data-target="newPasswordInput"
+                class="pw-toggle-btn absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 p-1 cursor-pointer"
+              >
+                <span class="material-symbols-outlined text-[17px]">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold tracking-widest text-stone-500 dark:text-stone-400 uppercase mb-1.5">
+              CONFIRM PASSWORD
+            </label>
+            <div class="relative">
+              <input
+                type="password"
+                id="confirmPasswordInput"
+                required
+                minlength="8"
+                placeholder="Confirm new password"
+                class="w-full px-4 py-2.5 rounded-xl border border-stone-200 dark:border-stone-800/80 bg-stone-50 dark:bg-[#121519] text-stone-900 dark:text-white text-xs focus:outline-none focus:ring-1 focus:ring-stone-900 dark:focus:ring-white focus:border-stone-900 dark:focus:border-white placeholder:text-stone-400 dark:placeholder:text-stone-600 pr-10 transition-all font-mono"
+              />
+              <button
+                type="button"
+                data-target="confirmPasswordInput"
+                class="pw-toggle-btn absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 p-1 cursor-pointer"
+              >
+                <span class="material-symbols-outlined text-[17px]">visibility</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end pt-2">
+          <button
+            type="submit"
+            id="btnSubmitPassword"
+            class="px-6 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-[#1f2329] dark:hover:bg-[#282d34] border border-transparent dark:border-stone-700/60 text-white font-bold text-xs transition-all shadow-md flex items-center gap-2 cursor-pointer disabled:opacity-50"
+          >
+            <span>Update Password</span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- SEPARATE DEDICATED EDIT DETAILS DIV -->
+    <div
+      id="edit-profile-div"
+      class="hidden bg-white dark:bg-stone-950 rounded-2xl p-6 md:p-7 border border-stone-200 dark:border-stone-800 shadow-2xl dark:shadow-[0_12px_45px_rgba(0,0,0,0.75)] space-y-6 ring-1 ring-black/5 dark:ring-white/5"
+    >
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-stone-100 dark:border-stone-900 pb-3">
+        <div>
+          <h3 class="text-xl font-bold text-stone-900 dark:text-stone-100 flex items-center gap-2">
+            <span class="material-symbols-outlined text-emerald-800 dark:text-white text-xl">tune</span>
+            Edit Profile
+          </h3>
+          <p class="text-xs text-stone-500 mt-0.5">
+            Customize your profile photo and delivery contact details.
+          </p>
+        </div>
+        <button
+          type="button"
+          id="btnCloseEditor"
+          class="p-1 rounded-lg text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-900 transition-colors cursor-pointer"
+          title="Close Editor"
+        >
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+
+      <form id="profileEditForm" class="space-y-4">
+        <!-- Profile Photo (DP) Editing Subsection -->
+        <div class="bg-stone-50 dark:bg-stone-900/70 p-4 rounded-xl border border-stone-200 dark:border-stone-800 shadow-sm space-y-3">
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-stone-600 dark:text-stone-400">
+            Profile Photo (DP)
+          </label>
+
+          <div class="flex flex-col sm:flex-row items-center gap-4">
+            <div id="editAvatarPreview" class="w-14 h-14 rounded-xl overflow-hidden bg-stone-200 dark:bg-stone-800 border-2 border-emerald-600/40 dark:border-white/30 shrink-0 flex items-center justify-center shadow-sm">
+              {% if user_data.profile_image %}
+                <img id="editAvatarImg" src="{{ user_data.profile_image }}" alt="DP Preview" class="w-full h-full object-cover" />
+              {% else %}
+                <span id="editAvatarFallback" class="text-xl font-extrabold text-stone-600 dark:text-stone-300 font-serif">
+                  {{ user_data.name|default:"K"|slice:":1"|upper }}
+                </span>
+              {% endif %}
+            </div>
+
+            <div class="flex-1 space-y-2 text-center sm:text-left">
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <input
+                  type="file"
+                  id="avatarFileInput"
+                  accept="image/*"
+                  class="hidden"
+                />
+                <label
+                  for="avatarFileInput"
+                  class="cursor-pointer px-3 py-1.5 bg-emerald-950 dark:bg-white hover:opacity-90 dark:hover:bg-stone-200 text-white dark:text-stone-950 rounded-lg text-[11px] font-bold transition-all shadow-sm flex items-center gap-1.5"
+                >
+                  <span class="material-symbols-outlined text-[14px]">upload</span>
+                  Upload Photo
+                </label>
+
+                <button
+                  type="button"
+                  id="btnRemovePhoto"
+                  class="px-2.5 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-400 rounded-lg text-[11px] font-bold transition-colors border border-rose-500/20 flex items-center gap-1 cursor-pointer"
+                >
+                  <span class="material-symbols-outlined text-[13px]">delete</span>
+                  Remove
+                </button>
+              </div>
+
+              <!-- Quick Luxury Preset Avatars -->
+              <div class="flex items-center justify-center sm:justify-start gap-2 pt-1">
+                <span class="text-[9px] uppercase font-bold tracking-wider text-stone-400 mr-1">
+                  Presets:
+                </span>
+                <button type="button" data-preset="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80" class="avatar-preset-btn w-6 h-6 rounded-lg overflow-hidden border border-stone-200 dark:border-stone-700 opacity-70 hover:opacity-100 transition-transform hover:scale-110 cursor-pointer">
+                  <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80" alt="Preset 1" class="w-full h-full object-cover" />
+                </button>
+                <button type="button" data-preset="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80" class="avatar-preset-btn w-6 h-6 rounded-lg overflow-hidden border border-stone-200 dark:border-stone-700 opacity-70 hover:opacity-100 transition-transform hover:scale-110 cursor-pointer">
+                  <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80" alt="Preset 2" class="w-full h-full object-cover" />
+                </button>
+                <button type="button" data-preset="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80" class="avatar-preset-btn w-6 h-6 rounded-lg overflow-hidden border border-stone-200 dark:border-stone-700 opacity-70 hover:opacity-100 transition-transform hover:scale-110 cursor-pointer">
+                  <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80" alt="Preset 3" class="w-full h-full object-cover" />
+                </button>
+                <button type="button" data-preset="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80" class="avatar-preset-btn w-6 h-6 rounded-lg overflow-hidden border border-stone-200 dark:border-stone-700 opacity-70 hover:opacity-100 transition-transform hover:scale-110 cursor-pointer">
+                  <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80" alt="Preset 4" class="w-full h-full object-cover" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Form Input Fields Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-stone-600 dark:text-stone-400 mb-1">
+              Full Name <span class="text-emerald-700">*</span>
+            </label>
+            <input
+              type="text"
+              id="editNameInput"
+              required
+              value="{{ user_data.name|default:'' }}"
+              placeholder="Enter your full name"
+              class="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-900 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-700 font-medium text-stone-900 dark:text-white"
+            />
+          </div>
+
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-stone-400">
+                Email Address <span class="text-stone-400 font-normal">(Non-editable)</span>
+              </label>
+              <span class="text-[9px] text-amber-700 dark:text-amber-400 font-bold flex items-center gap-0.5">
+                <span class="material-symbols-outlined text-[11px]">lock</span>
+                Locked
+              </span>
+            </div>
+            <div class="relative">
+              <input
+                type="email"
+                disabled
+                readonly
+                value="{{ user_data.email }}"
+                class="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-800 bg-stone-100/70 dark:bg-stone-900/40 text-stone-500 dark:text-stone-400 text-xs font-mono cursor-not-allowed select-none opacity-80"
+              />
+              <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400">
+                <span class="material-symbols-outlined text-[14px]">lock</span>
+              </span>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-stone-600 dark:text-stone-400 mb-1">
+              Phone Contact
+            </label>
+            <input
+              type="tel"
+              id="editPhoneInput"
+              value="{{ user_data.phone|default:'' }}"
+              placeholder="e.g. +91 98765 43210"
+              class="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-900 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-700 text-stone-900 dark:text-white"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-stone-600 dark:text-stone-400 mb-1">
+                City
+              </label>
+              <input
+                type="text"
+                id="editCityInput"
+                value="{{ details_data.city|default:'' }}"
+                placeholder="e.g. Mumbai"
+                class="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-900 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-700 text-stone-900 dark:text-white"
+              />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-stone-600 dark:text-stone-400 mb-1">
+                Postal Code
+              </label>
+              <input
+                type="text"
+                id="editPostalInput"
+                value="{{ details_data.postal_code|default:'' }}"
+                placeholder="e.g. 400001"
+                class="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-900 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-700 text-stone-900 dark:text-white"
+              />
+            </div>
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-stone-600 dark:text-stone-400 mb-1">
+              Spatial Delivery Street Address
+            </label>
+            <input
+              type="text"
+              id="editAddressInput"
+              value="{{ details_data.address|default:'' }}"
+              placeholder="e.g. Flat 402, Lotus Bay Towers, Worli Sea Face"
+              class="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-900 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-700 text-stone-900 dark:text-white"
+            />
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="pt-3 border-t border-stone-100 dark:border-stone-900 flex justify-end items-center gap-2">
+          <button
+            type="button"
+            id="btnCancelEditor"
+            class="px-3 py-1.5 rounded-lg text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 text-xs font-semibold transition-colors cursor-pointer"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            id="btnSaveProfile"
+            class="px-4 py-1.5 rounded-lg bg-emerald-950 dark:bg-white text-white dark:text-stone-950 text-xs font-bold hover:opacity-90 dark:hover:bg-stone-200 transition-opacity shadow-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+          >
+            <span class="material-symbols-outlined text-[14px]">save</span>
+            <span>Save Profile Changes</span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- ORDERS TRACKING & HISTORY SECTION -->
+    <div class="pt-6 space-y-6">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-stone-200 dark:border-stone-850 pb-4">
+        <div>
+          <h2 class="text-xl md:text-2xl font-bold text-stone-900 dark:text-stone-100 flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-emerald-800 dark:text-white text-2xl">receipt_long</span>
+            <span>Orders ({{ orders|length }})</span>
+          </h2>
+          <p class="text-xs text-stone-500 mt-1">
+            Track your bespoke spatial curation orders, commissions, and delivery statuses.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button
+            type="button"
+            onclick="window.location.reload();"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold border border-stone-200 dark:border-white/20 bg-stone-100 hover:bg-stone-200 dark:bg-white/10 dark:hover:bg-white/20 text-stone-800 dark:text-white transition-all shadow-xs cursor-pointer"
+            title="Refresh orders and live tracking status"
+          >
+            <span class="material-symbols-outlined text-[16px] text-stone-700 dark:text-white">refresh</span>
+            Refresh Orders
+          </button>
+        </div>
+      </div>
+
+      {% if not orders %}
+      <div class="bg-stone-50/90 dark:bg-stone-900/60 rounded-3xl p-12 text-center border border-stone-200 dark:border-stone-800 shadow-xl dark:shadow-[0_10px_35px_rgba(0,0,0,0.6)] flex flex-col items-center justify-center ring-1 ring-black/5 dark:ring-white/5">
+        <div class="w-24 h-24 bg-white dark:bg-stone-950 rounded-full flex items-center justify-center mb-6 shadow-md border border-stone-200 dark:border-stone-800">
+          <span class="material-symbols-outlined text-stone-400 text-4xl">receipt_long</span>
+        </div>
+        <h3 class="font-headline-md text-xl text-primary font-bold mb-2">Order History is Empty</h3>
+        <p class="text-stone-500 text-sm max-w-sm mb-6">
+          You haven't initiated any curation orders yet. Begin by analyzing your space or exploring the showroom.
+        </p>
+        <a
+          href="{% url 'frontend:products' %}"
+          class="px-8 py-3.5 bg-emerald-950 dark:bg-white text-white dark:text-stone-950 font-bold rounded-xl hover:opacity-90 dark:hover:bg-stone-200 transition-all shadow-md"
+        >
+          Explore Collection
+        </a>
+      </div>
+      {% else %}
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Order List -->
+        <div class="lg:col-span-2 space-y-6">
+          {% for order in orders %}
+          <div class="bg-white dark:bg-stone-950 rounded-[2rem] p-6 border border-stone-200 dark:border-stone-800 shadow-md dark:shadow-[0_8px_30px_rgba(0,0,0,0.5)] flex flex-col sm:flex-row gap-6 transition-all hover:-translate-y-1 hover:shadow-2xl ring-1 ring-black/5 dark:ring-white/5">
+            <div class="w-full sm:w-40 h-40 rounded-2xl bg-stone-100 dark:bg-stone-900 overflow-hidden shrink-0 relative flex items-center justify-center border border-stone-200 dark:border-stone-800 shadow-inner">
+              <img
+                src="{% if order.custom_design.room_image_path %}/uploads/{{ order.custom_design.room_image_path }}{% elif order.cart_items.0.image %}{{ order.cart_items.0.image }}{% else %}/static/images/masterpiece/product_canvas.png{% endif %}"
+                alt="Order thumbnail"
+                onerror="this.src='/static/images/masterpiece/product_canvas.png'"
+                class="w-full h-full object-cover"
+              />
+            </div>
+
+            <div class="flex-1 flex flex-col justify-between">
+              <div>
+                <div class="flex justify-between items-start mb-2">
+                  <div>
+                    <span class="text-[10px] uppercase tracking-widest font-bold text-stone-400 block mb-1">
+                      Order {{ order.order_number }}
+                    </span>
+                    <h3 class="font-headline-sm text-lg text-primary font-bold truncate max-w-[280px]">
+                      {% if order.custom_design.product.name %}
+                        {{ order.custom_design.product.name }}
+                      {% elif order.cart_items %}
+                        {{ order.cart_items.0.name }}{% if order.cart_items|length > 1 %}, +{{ order.cart_items|length|add:"-1" }} more{% endif %}
+                      {% else %}
+                        Bespoke Curation Masterpiece
+                      {% endif %}
+                    </h3>
+                  </div>
+                  <div class="flex flex-col items-end gap-1">
+                    <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest border {% if order.status == 'cancelled' %}bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20{% else %}bg-stone-100 dark:bg-white/10 text-stone-800 dark:text-white border-stone-200 dark:border-white/20{% endif %}">
+                      {{ order.status }}
+                    </span>
+                    {% if order.status == 'cancelled' %}
+                    <span class="text-[9px] font-semibold text-rose-600 dark:text-rose-400">
+                      Cancelled
+                    </span>
+                    {% endif %}
+                  </div>
+                </div>
+
+                {% if order.cart_items %}
+                <div class="text-stone-500 text-xs mt-2">
+                  <span class="inline-flex items-center gap-1 text-emerald-600 dark:text-white bg-emerald-500/10 dark:bg-white/10 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider mb-1">
+                    <span class="material-symbols-outlined text-[12px]">shopping_cart</span>
+                    {{ order.cart_items|length }} item(s)
+                  </span>
+                </div>
+                {% endif %}
+              </div>
+
+              <div class="pt-4 border-t border-stone-100 dark:border-stone-900 flex justify-between items-center text-xs">
+                <div>
+                  <span class="text-stone-400 block">Total Amount</span>
+                  <span class="text-base font-bold text-emerald-950 dark:text-white">
+                    INR {{ order.total_price|floatformat:2 }}
+                  </span>
+                </div>
+                <div class="flex items-center gap-2">
+                  {% if order.status in "placed,processing,shipping" %}
+                  <button
+                    type="button"
+                    data-order-id="{{ order.mongo_id|default:order.id }}"
+                    data-order-number="{{ order.order_number }}"
+                    data-order-status="{{ order.status }}"
+                    class="btn-trigger-cancel px-3 py-1.5 rounded-xl border border-stone-200 dark:border-white/20 bg-stone-100 dark:bg-white/10 text-stone-700 dark:text-white font-bold hover:bg-stone-200 dark:hover:bg-white/20 transition-colors flex items-center gap-1.5 text-xs shadow-xs cursor-pointer"
+                  >
+                    <span class="material-symbols-outlined text-[15px] text-stone-600 dark:text-white">cancel</span>
+                    Cancel Order
+                  </button>
+                  {% endif %}
+                  <a
+                    href="{% url 'frontend:order_detail' order.mongo_id|default:order.id %}"
+                    class="px-4 py-2 rounded-xl bg-stone-100 dark:bg-stone-900 text-stone-700 dark:text-stone-300 font-bold hover:bg-stone-200 transition-colors flex items-center gap-1"
+                  >
+                    Receipt
+                    <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- Sidebar Metrics -->
+        <div class="space-y-6">
+          <div class="bg-white dark:bg-stone-950 rounded-3xl p-8 border border-stone-200 dark:border-stone-800 shadow-xl dark:shadow-[0_10px_35px_rgba(0,0,0,0.6)] space-y-6 ring-1 ring-black/5 dark:ring-white/5">
+            <h3 class="font-headline-md text-xl text-primary font-bold border-b border-stone-200 dark:border-stone-800 pb-4">
+              Ledger Summary
+            </h3>
+            <div class="space-y-4">
+              <div class="flex justify-between items-center">
+                <span class="text-stone-500 text-sm">Total Curations</span>
+                <span class="font-bold text-stone-900 dark:text-stone-100 text-base">{{ orders|length }}</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-stone-500 text-sm">Active Crafting</span>
+                <span id="activeCraftingCount" class="font-bold text-emerald-700 dark:text-white text-base">0</span>
+              </div>
+              <div class="flex justify-between items-center pt-4 border-t border-stone-100 dark:border-stone-900">
+                <span class="text-stone-500 text-sm">Total Investment</span>
+                <span id="totalInvestmentDisplay" class="font-extrabold text-emerald-950 dark:text-white text-lg">
+                  INR 0.00
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-emerald-950 text-white rounded-3xl p-8 shadow-xl space-y-4">
+            <span class="text-emerald-300 text-[10px] uppercase font-bold tracking-widest block">Concierge Support</span>
+            <h4 class="text-xl font-bold font-serif">Have questions regarding your order delivery?</h4>
+            <p class="text-stone-300 text-xs leading-relaxed">
+              Our bespoke art curation team is available round the clock for custom revisions, framing consultations, and delivery tracking.
+            </p>
+            <div class="pt-2">
+              <a
+                href="mailto:support@example.com?subject=KaYa%20Bespoke%20Order%20Inquiry"
+                class="inline-block px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold backdrop-blur-md transition-colors"
+              >
+                Contact Curator
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- CANCEL ORDER CONFIRMATION MODAL -->
+  <div id="cancelOrderModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md">
+    <div class="w-full max-w-md bg-white dark:bg-stone-950 rounded-3xl p-6 sm:p-8 border border-stone-200 dark:border-stone-800 shadow-2xl text-center space-y-5">
+      <div class="w-16 h-16 rounded-full bg-stone-100 dark:bg-white/10 text-stone-800 dark:text-white flex items-center justify-center mx-auto border border-stone-200 dark:border-white/20">
+        <span class="material-symbols-outlined text-[32px]">cancel</span>
+      </div>
+      <div>
+        <h3 class="font-bold text-xl text-stone-900 dark:text-stone-100">Cancel Order?</h3>
+        <p class="text-xs text-stone-500 mt-1 leading-relaxed">
+          Are you sure you want to cancel order <strong id="cancelModalOrderNum" class="font-mono text-stone-800 dark:text-stone-200"></strong>? This action cannot be reversed and crafting will be halted.
+        </p>
+      </div>
+      <div class="p-3 bg-stone-50 dark:bg-stone-900 rounded-xl text-xs text-stone-600 dark:text-stone-400 font-medium">
+        Current Status: <span id="cancelModalStatus" class="uppercase font-bold text-stone-900 dark:text-white"></span>
+      </div>
+      <div class="flex gap-3 pt-2">
+        <button
+          type="button"
+          id="btnKeepOrder"
+          class="flex-1 py-3 rounded-xl border border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-300 font-semibold text-xs hover:bg-stone-50 dark:hover:bg-stone-900 transition-colors cursor-pointer"
+        >
+          Keep Order
+        </button>
+        <button
+          type="button"
+          id="btnConfirmCancel"
+          class="flex-1 py-3 rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-white dark:hover:bg-stone-200 text-white dark:text-stone-950 font-bold text-xs shadow-md transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+        >
+          Confirm Cancellation
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const ordersList = {{ orders_json|safe }};
+
+    // Calculate sidebar ledger summary
+    let totalInvested = 0;
+    let activeCrafting = 0;
+    ordersList.forEach(o => {
+      const p = Number(o.total_price || 0);
+      totalInvested += p;
+      if (o.status !== 'delivered' && o.status !== 'cancelled') {
+        activeCrafting++;
+      }
+    });
+
+    const activeCraftingEl = document.getElementById('activeCraftingCount');
+    if (activeCraftingEl) activeCraftingEl.textContent = activeCrafting;
+
+    const totalInvestmentEl = document.getElementById('totalInvestmentDisplay');
+    if (totalInvestmentEl) {
+      totalInvestmentEl.textContent = `INR ${totalInvested.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+    }
+
+    // Toggle Change Password Div
+    const pwBox = document.getElementById('change-password-div');
+    const btnTogglePw = document.getElementById('btnTogglePasswordBox');
+    const btnClosePw = document.getElementById('btnClosePasswordBox');
+    const pwIcon = document.getElementById('pwIcon');
+    const pwLabel = document.getElementById('pwLabel');
+
+    function togglePasswordBox(open) {
+      const isVisible = open !== undefined ? open : pwBox.classList.contains('hidden');
+      if (isVisible) {
+        pwBox.classList.remove('hidden');
+        if (pwIcon) pwIcon.textContent = 'close';
+        if (pwLabel) pwLabel.textContent = 'Close Password';
+        pwBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } else {
+        pwBox.classList.add('hidden');
+        if (pwIcon) pwIcon.textContent = 'key';
+        if (pwLabel) pwLabel.textContent = 'Change Password';
+      }
+    }
+
+    if (btnTogglePw) btnTogglePw.addEventListener('click', () => togglePasswordBox());
+    if (btnClosePw) btnClosePw.addEventListener('click', () => togglePasswordBox(false));
+
+    // Password visibility toggles
+    document.querySelectorAll('.pw-toggle-btn').forEach(btn => {
+      btn.addEventListener('click', function () {
+        const targetId = this.getAttribute('data-target');
+        const input = document.getElementById(targetId);
+        if (!input) return;
+        const isPw = input.type === 'password';
+        input.type = isPw ? 'text' : 'password';
+        const icon = this.querySelector('.material-symbols-outlined');
+        if (icon) icon.textContent = isPw ? 'visibility_off' : 'visibility';
+      });
+    });
+
+    // Handle Password Update Form
+    const pwForm = document.getElementById('passwordUpdateForm');
+    if (pwForm) {
+      pwForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const curPw = document.getElementById('currentPasswordInput').value;
+        const newPw = document.getElementById('newPasswordInput').value;
+        const confirmPw = document.getElementById('confirmPasswordInput').value;
+
+        if (!curPw || !newPw || !confirmPw) {
+          window.kayaToast.show('All password fields are required.', 'error');
+          return;
+        }
+        if (newPw.length < 8) {
+          window.kayaToast.show('New password must be at least 8 characters long.', 'error');
+          return;
+        }
+        if (newPw !== confirmPw) {
+          window.kayaToast.show('New password and confirm password do not match.', 'error');
+          return;
+        }
+        if (curPw.trim() === newPw.trim()) {
+          window.kayaToast.show('New password cannot be the same as your current password.', 'error');
+          return;
+        }
+
+        const btn = document.getElementById('btnSubmitPassword');
+        if (btn) btn.disabled = true;
+
+        try {
+          const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+          const headers = {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken,
+            ...window.kayaAuth.getAuthHeader()
+          };
+
+          const res = await fetch('/api/auth/change-password', {
+            method: 'PUT',
+            headers,
+            body: JSON.stringify({
+              current_password: curPw,
+              new_password: newPw,
+              confirm_password: confirmPw
+            })
+          });
+          const data = await res.json();
+
+          if (!res.ok || !data.success) {
+            throw new Error(data.message || 'Failed to update password.');
+          }
+
+          pwForm.reset();
+          togglePasswordBox(false);
+          window.kayaToast.show('Password updated successfully!', 'success');
+        } catch (err) {
+          window.kayaToast.show(err.message, 'error');
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      });
+    }
+
+    // Toggle Profile Editor Div
+    const editBox = document.getElementById('edit-profile-div');
+    const btnToggleEditor = document.getElementById('btnToggleEditor');
+    const btnCloseEditor = document.getElementById('btnCloseEditor');
+    const btnCancelEditor = document.getElementById('btnCancelEditor');
+    const editIcon = document.getElementById('editIcon');
+    const editLabel = document.getElementById('editLabel');
+
+    function toggleEditor(open) {
+      const isVisible = open !== undefined ? open : editBox.classList.contains('hidden');
+      if (isVisible) {
+        editBox.classList.remove('hidden');
+        if (editIcon) editIcon.textContent = 'close';
+        if (editLabel) editLabel.textContent = 'Close Editor';
+        editBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } else {
+        editBox.classList.add('hidden');
+        if (editIcon) editIcon.textContent = 'edit';
+        if (editLabel) editLabel.textContent = 'Edit Profile';
+      }
+    }
+
+    if (btnToggleEditor) btnToggleEditor.addEventListener('click', () => toggleEditor());
+    if (btnCloseEditor) btnCloseEditor.addEventListener('click', () => toggleEditor(false));
+    if (btnCancelEditor) btnCancelEditor.addEventListener('click', () => toggleEditor(false));
+
+    // Profile photo handling
+    let currentProfileImage = "{{ user_data.profile_image|default:'' }}";
+    const avatarInput = document.getElementById('avatarFileInput');
+    const editAvatarPreview = document.getElementById('editAvatarPreview');
+    const btnRemovePhoto = document.getElementById('btnRemovePhoto');
+
+    if (avatarInput) {
+      avatarInput.addEventListener('change', function (e) {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          window.kayaToast.show('Please select a valid image file.', 'error');
+          return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+          window.kayaToast.show('Image size should be under 5MB.', 'error');
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function () {
+          currentProfileImage = reader.result;
+          if (editAvatarPreview) {
+            editAvatarPreview.innerHTML = `<img src="${reader.result}" alt="DP" class="w-full h-full object-cover" />`;
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.querySelectorAll('.avatar-preset-btn').forEach(btn => {
+      btn.addEventListener('click', function () {
+        const url = this.getAttribute('data-preset');
+        currentProfileImage = url;
+        if (editAvatarPreview) {
+          editAvatarPreview.innerHTML = `<img src="${url}" alt="DP" class="w-full h-full object-cover" />`;
+        }
+      });
+    });
+
+    if (btnRemovePhoto) {
+      btnRemovePhoto.addEventListener('click', function () {
+        currentProfileImage = '';
+        if (avatarInput) avatarInput.value = '';
+        if (editAvatarPreview) {
+          const nameInitial = (document.getElementById('editNameInput')?.value || 'K').charAt(0).toUpperCase();
+          editAvatarPreview.innerHTML = `<span class="text-xl font-extrabold text-stone-600 dark:text-stone-300 font-serif">${nameInitial}</span>`;
+        }
+      });
+    }
+
+    // Handle Profile Edit Form Submission
+    const profileForm = document.getElementById('profileEditForm');
+    if (profileForm) {
+      profileForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const name = document.getElementById('editNameInput').value.trim();
+        const phone = document.getElementById('editPhoneInput').value.trim();
+        const city = document.getElementById('editCityInput').value.trim();
+        const postal = document.getElementById('editPostalInput').value.trim();
+        const address = document.getElementById('editAddressInput').value.trim();
+
+        if (!name) {
+          window.kayaToast.show('Full name is required.', 'error');
+          return;
+        }
+
+        const btn = document.getElementById('btnSaveProfile');
+        if (btn) btn.disabled = true;
+
+        try {
+          const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+          const headers = {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken,
+            ...window.kayaAuth.getAuthHeader()
+          };
+
+          const payload = {
+            name,
+            phone,
+            city,
+            postal_code: postal,
+            address,
+            country: 'India',
+            profile_image: currentProfileImage
+          };
+
+          const res = await fetch('/api/auth/profile', {
+            method: 'PUT',
+            headers,
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+
+          if (!res.ok || !data.success) {
+            throw new Error(data.message || 'Failed to update profile.');
+          }
+
+          // Update DOM view displays
+          const viewName = document.getElementById('viewNameDisplay');
+          if (viewName) viewName.textContent = name;
+          const viewPhone = document.getElementById('viewPhoneDisplay');
+          if (viewPhone) viewPhone.textContent = phone || 'Not configured';
+          const viewLoc = document.getElementById('viewLocationDisplay');
+          if (viewLoc) {
+            viewLoc.textContent = city ? `${city}${postal ? ', ' + postal : ''}` : (address || 'Not specified');
+          }
+
+          const viewAvatar = document.getElementById('viewAvatarContainer');
+          if (viewAvatar) {
+            if (currentProfileImage) {
+              viewAvatar.innerHTML = `<img src="${currentProfileImage}" alt="${name}" class="w-full h-full object-cover" />`;
+            } else {
+              viewAvatar.innerHTML = `<div class="w-full h-full bg-gradient-to-br from-emerald-950 via-emerald-900 to-stone-900 flex items-center justify-center text-white text-3xl font-extrabold tracking-widest font-serif">${name.charAt(0).toUpperCase()}</div>`;
+            }
+          }
+
+          toggleEditor(false);
+          window.kayaToast.show('Profile details updated successfully!', 'success');
+        } catch (err) {
+          window.kayaToast.show(err.message, 'error');
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      });
+    }
+
+    // Cancel Order Modal Handlers
+    const cancelModal = document.getElementById('cancelOrderModal');
+    const cancelNumEl = document.getElementById('cancelModalOrderNum');
+    const cancelStatusEl = document.getElementById('cancelModalStatus');
+    const btnKeepOrder = document.getElementById('btnKeepOrder');
+    const btnConfirmCancel = document.getElementById('btnConfirmCancel');
+    let activeOrderToCancelId = null;
+
+    document.querySelectorAll('.btn-trigger-cancel').forEach(btn => {
+      btn.addEventListener('click', function () {
+        activeOrderToCancelId = this.getAttribute('data-order-id');
+        const num = this.getAttribute('data-order-number');
+        const status = this.getAttribute('data-order-status');
+
+        if (cancelNumEl) cancelNumEl.textContent = num;
+        if (cancelStatusEl) cancelStatusEl.textContent = status;
+        if (cancelModal) cancelModal.classList.remove('hidden');
+      });
+    });
+
+    if (btnKeepOrder) {
+      btnKeepOrder.addEventListener('click', () => {
+        if (cancelModal) cancelModal.classList.add('hidden');
+        activeOrderToCancelId = null;
+      });
+    }
+
+    if (btnConfirmCancel) {
+      btnConfirmCancel.addEventListener('click', async function () {
+        if (!activeOrderToCancelId) return;
+
+        btnConfirmCancel.disabled = true;
+        btnConfirmCancel.textContent = 'Cancelling...';
+
+        try {
+          const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+          const headers = {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken,
+            ...window.kayaAuth.getAuthHeader()
+          };
+
+          const res = await fetch(`/api/orders/${activeOrderToCancelId}/cancel`, {
+            method: 'PATCH',
+            headers
+          });
+          const data = await res.json();
+
+          if (!res.ok || !data.success) {
+            throw new Error(data.message || 'Failed to cancel order.');
+          }
+
+          window.kayaToast.show(data.message || 'Order has been cancelled successfully.', 'success');
+          setTimeout(() => window.location.reload(), 1000);
+        } catch (err) {
+          window.kayaToast.show(err.message, 'error');
+          btnConfirmCancel.disabled = false;
+          btnConfirmCancel.textContent = 'Confirm Cancellation';
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

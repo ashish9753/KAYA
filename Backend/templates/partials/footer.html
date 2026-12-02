@@ -1,0 +1,68 @@
+<!-- Footer -->
+<footer class="w-full pt-20 pb-10 bg-stone-50 dark:bg-stone-950 border-t border-stone-200 dark:border-stone-800">
+  <div class="max-w-7xl mx-auto px-6 md:px-12">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+      <div class="col-span-1">
+        <div class="text-lg font-extrabold tracking-[0.2em] uppercase text-emerald-900 dark:text-white mb-6">KaYa</div>
+        <p class="text-stone-500 dark:text-stone-400 font-body-md mb-6 leading-relaxed">
+          Defining the art of personalized luxury for the modern home. Impeccable craft, innovative technology.
+        </p>
+        <div class="flex gap-4">
+          <a href="#" class="text-stone-400 hover:text-emerald-700 dark:hover:text-white transition-colors" aria-label="Website">
+            <span class="material-symbols-outlined">public</span>
+          </a>
+          <a href="#" class="text-stone-400 hover:text-emerald-700 dark:hover:text-white transition-colors" aria-label="Email">
+            <span class="material-symbols-outlined">alternate_email</span>
+          </a>
+          <a href="#" class="text-stone-400 hover:text-emerald-700 dark:hover:text-white transition-colors" aria-label="Share">
+            <span class="material-symbols-outlined">share</span>
+          </a>
+        </div>
+      </div>
+      <div>
+        <h4 class="font-label-sm text-stone-900 dark:text-white mb-6 uppercase tracking-widest">Collections</h4>
+        <ul class="space-y-4 font-body-md text-stone-500 dark:text-stone-400">
+          <li><a href="{% url 'frontend:products' %}" class="hover:text-emerald-700 dark:hover:text-white transition-colors">Wall Gallery</a></li>
+          <li><a href="{% url 'frontend:products' %}" class="hover:text-emerald-700 dark:hover:text-white transition-colors">Lighting Sculptures</a></li>
+          <li><a href="{% url 'frontend:products' %}" class="hover:text-emerald-700 dark:hover:text-white transition-colors">Soft Goods</a></li>
+          <li><a href="{% url 'frontend:products' %}" class="hover:text-emerald-700 dark:hover:text-white transition-colors">New Arrivals</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="font-label-sm text-stone-900 dark:text-white mb-6 uppercase tracking-widest">Experience</h4>
+        <ul class="space-y-4 font-body-md text-stone-500 dark:text-stone-400">
+          <li><a href="{% url 'frontend:customize_index' %}" class="hover:text-emerald-700 dark:hover:text-white transition-colors">AR Visualizer</a></li>
+          <li><a href="{% url 'frontend:home' %}?trigger_quiz=true" class="hover:text-emerald-700 dark:hover:text-white transition-colors">AI Curation Quiz</a></li>
+          <li><a href="{% url 'frontend:ai_designer' %}" class="hover:text-emerald-700 dark:hover:text-white transition-colors">AI Room Designer</a></li>
+          <li><a href="{% url 'frontend:products' %}" class="hover:text-emerald-700 dark:hover:text-white transition-colors">Bespoke Design Service</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="font-label-sm text-stone-900 dark:text-white mb-6 uppercase tracking-widest">Newsletter</h4>
+        <p class="text-stone-500 dark:text-stone-400 mb-4 font-body-md">Join our inner circle for exclusive design previews.</p>
+        <form onsubmit="event.preventDefault(); window.kayaToast && window.kayaToast('Thank you for subscribing to KaYa inner circle!'); this.reset();" class="flex">
+          <input
+            class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-stone-600 px-4 py-3 rounded-l-lg w-full focus:outline-none focus:border-primary dark:focus:border-white text-sm"
+            placeholder="Email Address"
+            type="email"
+            required
+          />
+          <button type="submit" class="bg-primary dark:bg-white text-white dark:text-stone-950 px-4 py-3 rounded-r-lg hover:opacity-90 dark:hover:bg-stone-200 transition-colors flex items-center justify-center" aria-label="Subscribe">
+            <span class="material-symbols-outlined">arrow_forward</span>
+          </button>
+        </form>
+      </div>
+    </div>
+    <div class="flex flex-col md:flex-row justify-between items-center gap-8 pt-10 border-t border-stone-200 dark:border-stone-800">
+      <div class="font-plus-jakarta-sans text-xs uppercase tracking-widest text-stone-400">
+        © 2026 KaYa. The Art of Living Well.
+      </div>
+      <div class="flex flex-wrap justify-center gap-8 font-plus-jakarta-sans text-xs uppercase tracking-widest">
+        <a href="#" class="text-stone-400 dark:text-stone-500 hover:text-emerald-700 dark:hover:text-white transition-colors">Sustainability</a>
+        <a href="#" class="text-stone-400 dark:text-stone-500 hover:text-emerald-700 dark:hover:text-white transition-colors">Shipping</a>
+        <a href="#" class="text-stone-400 dark:text-stone-500 hover:text-emerald-700 dark:hover:text-white transition-colors">Returns</a>
+        <a href="#" class="text-stone-400 dark:text-stone-500 hover:text-emerald-700 dark:hover:text-white transition-colors">Privacy Policy</a>
+      </div>
+    </div>
+  </div>
+</footer>

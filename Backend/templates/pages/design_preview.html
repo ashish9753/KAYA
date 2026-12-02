@@ -1,0 +1,276 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Review Custom Decor | KaYa Bespoke Studio{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 md:px-12 py-10">
+  <div class="mb-8">
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div>
+        <span class="inline-block px-3 py-1 mb-2 rounded-full bg-emerald-500/10 dark:bg-white/10 text-emerald-800 dark:text-white font-label-sm uppercase tracking-widest text-[11px] font-bold">
+          Step 3 of 3
+        </span>
+        <h1 class="font-headline-lg text-4xl text-primary leading-tight">Review Your Custom Decor</h1>
+      </div>
+      <a
+        class="inline-flex items-center gap-2 text-stone-500 hover:text-emerald-800 dark:hover:text-white transition-colors font-semibold text-sm"
+        href="{% url 'frontend:customize_detail' product.id %}"
+      >
+        <span class="material-symbols-outlined text-[18px]">edit</span>
+        Re-customize Design
+      </a>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <!-- Live Mockup Curation Showcase -->
+    <div class="lg:col-span-8 bg-white dark:bg-stone-950 p-8 rounded-3xl whisper-shadow border border-stone-100 dark:border-stone-900">
+      <h2 class="font-headline-md text-xl text-primary mb-6">Visualizer Integration</h2>
+      <div class="relative rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-800 bg-stone-100 whisper-shadow mb-6">
+        <canvas id="designCanvas" width="760" height="490" class="w-full h-auto block"></canvas>
+      </div>
+
+      {% if design.room_image_path %}
+      <div class="mt-8 space-y-4">
+        <h3 class="font-headline-sm text-sm uppercase tracking-widest text-stone-400 font-semibold">
+          Your Room Wall Preview
+        </h3>
+        <div class="rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-800 whisper-shadow">
+          <img
+            class="w-full h-auto max-h-[300px] object-cover"
+            src="/uploads/{{ design.room_image_path }}"
+            alt="Uploaded room preview"
+          />
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Order Placement Panel -->
+    <div class="lg:col-span-4 bg-white dark:bg-stone-950 p-8 rounded-3xl whisper-shadow border border-stone-100 dark:border-stone-900 flex flex-col justify-between">
+      <div class="space-y-6">
+        <h2 class="font-headline-md text-xl text-primary border-b border-stone-100 dark:border-stone-900 pb-4">
+          Order Specifications
+        </h2>
+
+        <div class="space-y-4 text-sm font-medium">
+          <div class="flex justify-between py-1.5 border-b border-stone-50 dark:border-stone-900/50">
+            <span class="text-stone-400">Design Signature ID</span>
+            <span class="text-primary font-mono text-xs">{{ design.mongo_id|default:design.id }}</span>
+          </div>
+          <div class="flex justify-between py-1.5 border-b border-stone-50 dark:border-stone-900/50">
+            <span class="text-stone-400">Selected Base</span>
+            <span class="text-primary">{{ product.name }}</span>
+          </div>
+          <div class="flex justify-between py-1.5 border-b border-stone-50 dark:border-stone-900/50">
+            <span class="text-stone-400">Curation Status</span>
+            <span class="text-emerald-800 dark:text-white font-bold uppercase tracking-wider text-[10px] bg-emerald-500/10 dark:bg-white/10 px-2 py-0.5 rounded-full">
+              {{ design.status|default:"Draft" }}
+            </span>
+          </div>
+          <div class="flex justify-between pt-4">
+            <span class="text-stone-400 text-base">Total Cost (incl. GST)</span>
+            <span id="displayTotalPrice" class="text-xl font-extrabold text-emerald-900 dark:text-white">
+              INR --
+            </span>
+          </div>
+        </div>
+
+        <form id="orderForm" class="space-y-4 pt-6 border-t border-stone-100 dark:border-stone-900">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="space-y-1.5">
+              <label class="block text-[10px] uppercase tracking-widest font-semibold text-stone-400 dark:text-stone-500">
+                Full Name
+              </label>
+              <input
+                id="customerName"
+                name="customer_name"
+                required
+                type="text"
+                value="{{ request.user.name|default:'' }}"
+                placeholder="Arjun Sharma"
+                class="w-full bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-emerald-600 dark:focus:border-white transition-colors text-stone-900 dark:text-white text-xs font-semibold"
+              />
+            </div>
+            <div class="space-y-1.5">
+              <label class="block text-[10px] uppercase tracking-widest font-semibold text-stone-400 dark:text-stone-500">
+                Phone
+              </label>
+              <input
+                id="customerPhone"
+                name="customer_phone"
+                required
+                type="tel"
+                value="{{ request.user.phone|default:'' }}"
+                placeholder="+91 98765 43210"
+                class="w-full bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-emerald-600 dark:focus:border-white transition-colors text-stone-900 dark:text-white text-xs font-semibold"
+              />
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="block text-[10px] uppercase tracking-widest font-semibold text-stone-400 dark:text-stone-500">
+              Email Address
+            </label>
+            <input
+              id="customerEmail"
+              name="customer_email"
+              required
+              type="email"
+              value="{{ request.user.email|default:'' }}"
+              placeholder="arjun@example.com"
+              class="w-full bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-emerald-600 dark:focus:border-white transition-colors text-stone-900 dark:text-white text-xs font-semibold"
+            />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="block text-[10px] uppercase tracking-widest font-semibold text-stone-400 dark:text-stone-500">
+              Shipping Destination
+            </label>
+            <textarea
+              id="shippingAddress"
+              name="shipping_address"
+              rows="3"
+              required
+              class="w-full bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-emerald-600 dark:focus:border-white transition-colors text-stone-900 dark:text-white text-xs resize-none font-semibold"
+              placeholder="Enter your full street address, landmark and pin code..."
+            >{{ request.user.details.address|default:'' }}</textarea>
+          </div>
+
+          <button
+            type="submit"
+            id="btnPayRazorpay"
+            class="w-full bg-[#2d72d9] text-white px-6 py-3.5 rounded-xl font-semibold hover:bg-[#2561c0] shadow-lg transition-all flex justify-center items-center gap-2 text-xs disabled:opacity-50 cursor-pointer"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M7.5 3L4 14.5H9.5L8 21L20 9.5H14L17.5 3H7.5Z" fill="white" />
+            </svg>
+            Pay securely with Razorpay
+          </button>
+          <p class="text-center text-[10px] text-stone-400 mt-1">UPI · Cards · Netbanking · Wallets</p>
+        </form>
+      </div>
+
+      <div class="mt-8 border-t border-stone-100 dark:border-stone-900 pt-6">
+        <div class="flex items-start gap-3">
+          <span class="material-symbols-outlined text-amber-600">verified_user</span>
+          <p class="text-[11px] text-stone-400 leading-relaxed">
+            Secure transaction processed. Handcrafted at our central design studio. Estimated delivery: 3-5 business days.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/customize-studio.js' %}"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const designData = {{ design_json_str|safe }};
+    const productData = {{ product_json_str|safe }};
+    const basePrice = Number(productData.base_price || 0);
+    const totalPrice = basePrice * 1.18;
+
+    const displayTotalPrice = document.getElementById('displayTotalPrice');
+    if (displayTotalPrice) {
+      displayTotalPrice.textContent = `INR ${totalPrice.toFixed(2)}`;
+    }
+
+    // Initialize Canvas rendering using CustomizeStudio
+    const dJson = designData.design_json || {};
+    const studio = new window.CustomizeStudio('designCanvas', productData, {
+      color: dJson.color || '#064e3b',
+      frameStyle: dJson.frame_style || 'black',
+      size: dJson.size || 'A3',
+      scale: dJson.scale || 100,
+      backdrop: dJson.backdrop || 'living'
+    });
+
+    if (dJson.ai_art_spec) {
+      studio.setAiSpec(dJson.ai_art_spec);
+    }
+    if (dJson.offset_x !== undefined) {
+      studio.drag.offsetX = dJson.offset_x;
+      studio.drag.offsetY = dJson.offset_y;
+      if (dJson.frame_w) studio.drag.frameW = dJson.frame_w;
+      if (dJson.frame_h) studio.drag.frameH = dJson.frame_h;
+      studio.render();
+    }
+
+    // Order Checkout
+    const orderForm = document.getElementById('orderForm');
+    if (orderForm) {
+      orderForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const name = document.getElementById('customerName').value.trim();
+        const phone = document.getElementById('customerPhone').value.trim();
+        const email = document.getElementById('customerEmail').value.trim();
+        const address = document.getElementById('shippingAddress').value.trim();
+
+        if (!name || !phone || !email || !address) {
+          window.kayaToast.show('Please fill in all delivery details first.', 'error');
+          return;
+        }
+
+        // Launch Razorpay Simulator
+        window.kayaRazorpay.open({
+          amount: totalPrice,
+          description: `Custom ${productData.name || 'Decor Masterpiece'}`,
+          customer_name: name,
+          customer_phone: phone,
+          customer_email: email,
+          onSuccess: async function (paymentId) {
+            const btn = document.getElementById('btnPayRazorpay');
+            if (btn) {
+              btn.disabled = true;
+              btn.classList.add('opacity-50');
+            }
+
+            try {
+              const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+              const headers = {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken,
+                ...window.kayaAuth.getAuthHeader()
+              };
+
+              const payload = {
+                custom_design_id: designData.mongo_id || designData.id,
+                shipping_address: address,
+                customer_name: name,
+                customer_phone: phone,
+                customer_email: email,
+                payment_id: paymentId
+              };
+
+              const res = await fetch('/api/orders', {
+                method: 'POST',
+                headers,
+                body: JSON.stringify(payload)
+              });
+              const data = await res.json();
+
+              if (!res.ok || (!data.order_id && !data.success && data.status !== 'placed')) {
+                throw new Error(data.message || 'Failed to place order.');
+              }
+
+              const orderId = data.order_id || data.order_number || data.data?.order_number || data.data?.id || data.data?.mongo_id;
+              window.location.href = `/orders/${orderId}/`;
+            } catch (err) {
+              window.kayaToast.show(err.message, 'error');
+              if (btn) {
+                btn.disabled = false;
+                btn.classList.remove('opacity-50');
+              }
+            }
+          }
+        });
+      });
+    }
+  });
+</script>
+{% endblock %}

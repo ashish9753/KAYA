@@ -1,0 +1,723 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}KaYa — Bespoke Spaces. Infinite Harmony.{% endblock %}
+
+{% block content %}
+<div>
+  <!-- Hero Section -->
+  <section class="relative h-[648px] flex items-center overflow-hidden">
+    <!-- Background Slideshow -->
+    <div class="absolute inset-0 z-0 overflow-hidden" id="hero-slider">
+      <div class="hero-slide absolute inset-0 transition-opacity duration-1000 ease-in-out transform opacity-100 zoom-active" style="background-image: url('https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1600&q=80'); background-size: cover; background-position: center;"></div>
+      <div class="hero-slide absolute inset-0 transition-opacity duration-1000 ease-in-out transform opacity-0 scale-100" style="background-image: url('https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1600&q=80'); background-size: cover; background-position: center;"></div>
+      <div class="hero-slide absolute inset-0 transition-opacity duration-1000 ease-in-out transform opacity-0 scale-100" style="background-image: url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80'); background-size: cover; background-position: center;"></div>
+      <div class="hero-slide absolute inset-0 transition-opacity duration-1000 ease-in-out transform opacity-0 scale-100" style="background-image: url('https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1600&q=80'); background-size: cover; background-position: center;"></div>
+      <div class="absolute inset-0 bg-gradient-to-r from-[#fbfbfa]/95 via-[#fbfbfa]/65 to-transparent dark:from-stone-950/95 dark:via-stone-950/65 z-10"></div>
+      <div class="absolute inset-0 bg-stone-900/5 z-10"></div>
+    </div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-6 md:px-12 w-full">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <!-- Left Content Column -->
+        <div class="lg:col-span-7 space-y-6">
+          <h1 class="font-display-xl text-display-xl text-primary leading-[1.05] tracking-tight">
+            Bespoke Spaces.<br />
+            Infinite Harmony.
+          </h1>
+          <p class="font-body-lg text-body-lg text-on-surface-variant max-w-xl leading-relaxed">
+            Curation at the frontier of sensory luxury. Program your living space with masterfully tailored canvas collections, high-end materials, and AI-curated lighting.
+          </p>
+          <div class="flex flex-wrap gap-4 pt-4">
+            <a
+              href="#products"
+              class="bg-primary dark:bg-white text-white dark:text-stone-950 px-8 py-4 rounded-xl font-bold text-sm shadow-md hover:opacity-90 dark:hover:bg-stone-200 transition-all flex items-center gap-2 w-max"
+            >
+              Start Customizing
+              <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+            </a>
+            <a
+              href="{% url 'frontend:ai_designer' %}"
+              class="bg-[#c8c9c7] hover:bg-[#bcbebc] border border-[#b5b6b4] text-stone-900 dark:bg-stone-900/80 dark:border-stone-700 dark:text-stone-200 dark:hover:bg-stone-800 px-8 py-4 rounded-xl font-bold text-sm shadow-sm transition-all flex items-center gap-2"
+            >
+              AI Room Designer
+              <span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right: Showcase Window / Arch Flipboard -->
+        <div class="hidden lg:block lg:col-span-5 relative">
+          <div class="absolute -inset-4 bg-gradient-to-tr from-emerald-500/10 to-transparent rounded-[3rem] blur-3xl opacity-60"></div>
+          <div class="relative max-w-[340px] mx-auto space-y-4">
+            <div class="relative rounded-t-full border border-stone-200/80 bg-white/70 dark:bg-stone-900/70 backdrop-blur-md p-3 shadow-2xl overflow-hidden aspect-[4/5.2]">
+              <div class="relative w-full h-full rounded-t-full overflow-hidden" id="showcase-window">
+                <div class="showcase-slide absolute inset-0 transition-all duration-1000 ease-in-out opacity-100 scale-100" style="background-image: url('https://images.unsplash.com/photo-1631679706909-1844bbd07221?auto=format&fit=crop&w=600&q=80'); background-size: cover; background-position: center;"></div>
+                <div class="showcase-slide absolute inset-0 transition-all duration-1000 ease-in-out opacity-0 scale-95" style="background-image: url('https://images.unsplash.com/photo-1580136579312-94651dfd596d?auto=format&fit=crop&w=600&q=80'); background-size: cover; background-position: center;"></div>
+                <div class="showcase-slide absolute inset-0 transition-all duration-1000 ease-in-out opacity-0 scale-95" style="background-image: url('https://images.unsplash.com/photo-1600121848594-d8644e57abab?auto=format&fit=crop&w=600&q=80'); background-size: cover; background-position: center;"></div>
+              </div>
+            </div>
+
+            <div class="bg-white/80 dark:bg-stone-950/80 backdrop-blur-md border border-stone-200/50 dark:border-stone-800/80 rounded-2xl px-6 py-4 flex justify-between items-center shadow-lg transform -translate-y-2 hover:scale-[1.02] transition-transform">
+              <div>
+                <p class="text-[9px] uppercase tracking-[0.25em] text-stone-400 font-bold">KaYa Live Curation</p>
+                <h4 id="showcase-title" class="text-xs font-extrabold text-primary uppercase tracking-wide mt-1">Artisan Ceramic Lamp</h4>
+              </div>
+              <span id="showcase-index" class="text-xs font-extrabold text-emerald-600 dark:text-white tracking-widest font-mono">NO. 01</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Customizable Products -->
+  <section id="products" class="relative py-section-gap overflow-hidden">
+    <div class="absolute inset-0 z-0 overflow-hidden" id="products-bg-slider">
+      <div class="prod-bg-slide absolute inset-0 transition-opacity duration-[1500ms] ease-in-out opacity-100" style="background-image: radial-gradient(at 0% 0%, rgba(245,245,240, 0.85) 0, transparent 55%), radial-gradient(at 100% 100%, rgba(197,168,128, 0.12) 0, transparent 55%), url('https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1600&q=80'); background-size: cover; background-position: center; filter: blur(6px) opacity(0.35);"></div>
+      <div class="prod-bg-slide absolute inset-0 transition-opacity duration-[1500ms] ease-in-out opacity-0" style="background-image: radial-gradient(at 0% 0%, rgba(245,245,240, 0.85) 0, transparent 55%), radial-gradient(at 100% 100%, rgba(197,168,128, 0.12) 0, transparent 55%), url('https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1600&q=80'); background-size: cover; background-position: center; filter: blur(6px) opacity(0.35);"></div>
+      <div class="prod-bg-slide absolute inset-0 transition-opacity duration-[1500ms] ease-in-out opacity-0" style="background-image: radial-gradient(at 0% 0%, rgba(245,245,240, 0.85) 0, transparent 55%), radial-gradient(at 100% 100%, rgba(197,168,128, 0.12) 0, transparent 55%), url('https://images.unsplash.com/photo-1615529182904-14819c35db37?auto=format&fit=crop&w=1600&q=80'); background-size: cover; background-position: center; filter: blur(6px) opacity(0.35);"></div>
+    </div>
+    <div class="absolute inset-0 bg-gradient-to-b from-[#fbfbfa] via-[#fbfbfa]/90 to-[#fbfbfa] dark:from-stone-950 dark:via-stone-950/90 dark:to-stone-950 z-10"></div>
+
+    <div class="relative z-20 max-w-7xl mx-auto px-6 md:px-12">
+      <div class="flex justify-between items-end mb-16">
+        <div>
+          <h2 class="font-headline-lg text-headline-lg text-primary mb-4">The Masterpiece Collection</h2>
+          <p class="text-on-surface-variant max-w-md font-body-md">
+            Sustainably handcrafted foundations ready for your bespoke configurations. Designed to elevate, engineered to inspire.
+          </p>
+        </div>
+        <a
+          href="{% url 'frontend:products' %}"
+          class="hidden md:inline-flex items-center gap-2 text-sm font-semibold text-stone-500 hover:text-emerald-800 dark:hover:text-white transition-colors"
+        >
+          View All <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        {% for product in featured_products %}
+          <div class="group relative bg-white/80 dark:bg-stone-900/80 backdrop-blur-md rounded-xl overflow-hidden whisper-shadow transition-transform duration-500 hover:-translate-y-2 flex flex-col h-full border border-stone-200/40">
+            <div class="aspect-[4/3] overflow-hidden bg-stone-100 dark:bg-stone-900 relative shrink-0">
+              <span class="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 px-3 py-1 bg-stone-950/85 dark:bg-black/85 backdrop-blur-md border border-white/10 rounded-full shadow-lg">
+                <span class="material-symbols-outlined text-[13px] text-amber-400">
+                  {% if product.category == 'Lighting' %}light_mode{% elif product.category == 'Wall Decor' %}imagesmode{% elif product.category == 'Soft Furnishings' %}weekend{% elif product.category == 'Decorative Accents' %}potted_plant{% elif product.category == 'Rugs & Mats' %}crop_square{% else %}auto_awesome{% endif %}
+                </span>
+                <span class="text-[9px] font-extrabold uppercase tracking-wider text-white">
+                  {{ product.category|default:"HOME DÉCOR"|upper }}
+                </span>
+              </span>
+
+              <img
+                src="{{ product.image_path|default:'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=700&q=80' }}"
+                alt="{{ product.name }}"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=700&q=80';"
+                loading="lazy"
+              />
+
+              {% if not product.in_stock %}
+                <div class="absolute inset-0 bg-stone-900/40 backdrop-blur-[2px] z-20 flex items-center justify-center transition-all duration-300">
+                  <span class="px-4 py-2 border border-white/20 bg-white/10 backdrop-blur-md text-white font-label-sm text-[11px] uppercase tracking-[0.2em] rounded-md shadow-lg">
+                    Crafting Soon
+                  </span>
+                </div>
+              {% endif %}
+            </div>
+
+            <div class="p-8 flex flex-col flex-1 justify-between">
+              <div>
+                <div class="flex justify-between items-start mb-2 gap-2">
+                  <h3 class="font-headline-md text-[20px] text-primary leading-snug">{{ product.name }}</h3>
+                  <span class="text-on-surface-variant font-body-md shrink-0">
+                    INR {{ product.base_price|floatformat:2 }}
+                  </span>
+                </div>
+                <p class="text-on-surface-variant font-body-md mb-6 line-clamp-2">{{ product.description }}</p>
+              </div>
+
+              <div class="space-y-2 mt-auto">
+                {% if product.in_stock %}
+                  {% if not user.is_authenticated or not user.is_admin %}
+                    <button
+                      type="button"
+                      onclick="window.kayaCart && window.kayaCart.addItem('{{ product.id }}', '{{ product.name|escapejs }}', '{{ product.base_price }}', 'Signature Collective', '{{ product.image_path|escapejs }}')"
+                      class="w-full py-3 rounded-lg border-[1.5px] border-stone-300 dark:border-stone-700 text-stone-600 dark:text-stone-300 font-semibold hover:bg-black dark:hover:bg-black hover:text-white dark:hover:text-white hover:border-black dark:hover:border-black transition-all duration-200 flex justify-center items-center gap-2 text-sm cursor-pointer"
+                    >
+                      <span class="material-symbols-outlined text-[18px]">shopping_bag</span>
+                      Add to Cart
+                    </button>
+                  {% endif %}
+                  <a
+                    href="{% url 'frontend:customize_product' product.id %}"
+                    class="w-full py-3 rounded-lg border-[1.5px] border-primary-container dark:border-stone-300 text-primary-container dark:text-stone-200 font-semibold hover:bg-primary-container dark:hover:bg-white hover:text-white dark:hover:text-stone-950 transition-all flex justify-center items-center gap-2 text-sm"
+                  >
+                    <span class="material-symbols-outlined text-[20px]">auto_fix</span>
+                    Customize
+                  </a>
+                {% else %}
+                  <button type="button" disabled class="w-full py-3 rounded-lg border-[1.5px] border-stone-300 dark:border-stone-800 text-stone-400 bg-stone-50 dark:bg-stone-900/50 font-semibold cursor-not-allowed flex justify-center items-center gap-2 text-sm opacity-60">
+                    <span class="material-symbols-outlined text-[18px]">block</span>
+                    Out of Stock
+                  </button>
+                  <button type="button" disabled class="w-full py-3 rounded-lg border-[1.5px] border-stone-300 dark:border-stone-800 text-stone-400 bg-stone-50 dark:bg-stone-900/50 font-semibold cursor-not-allowed flex justify-center items-center gap-2 text-sm opacity-60">
+                    <span class="material-symbols-outlined text-[20px]">auto_fix</span>
+                    Unavailable
+                  </button>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="mt-16 text-center">
+        <a
+          href="{% url 'frontend:products' %}"
+          class="inline-flex items-center gap-2 px-8 py-4 bg-emerald-950 dark:bg-white text-white dark:text-stone-950 rounded-full font-semibold hover:bg-emerald-900 dark:hover:bg-stone-200 transition-colors shadow-lg group"
+        >
+          View All Collections
+          <span class="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">
+            arrow_right_alt
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS (THE PROCESS) -->
+  <section class="py-section-gap bg-emerald-950 dark:bg-stone-900/90 border-y border-transparent dark:border-stone-800 overflow-hidden">
+    <div class="max-w-7xl mx-auto px-6 md:px-12 text-center">
+      <span class="inline-block px-3 py-1 mb-4 rounded-full bg-white/10 text-emerald-300 text-[11px] font-bold uppercase tracking-widest">
+        The Process
+      </span>
+      <h2 class="font-headline-lg text-3xl md:text-4xl text-white mb-3">Transform Your Home in 3 Steps</h2>
+      <p class="text-white/60 max-w-md mx-auto mb-14 font-body-md">
+        From inspiration to delivery — personalise any piece and see it in your room before you buy.
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="relative flex flex-col items-center text-center p-8 bg-white/5 rounded-3xl border border-white/10 hover:bg-white/10 transition-colors">
+          <div class="absolute -top-4 left-1/2 -translate-x-1/2 w-8 h-8 bg-emerald-500 rounded-full flex items-center justify-center text-white text-[11px] font-black">
+            01
+          </div>
+          <div class="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center mb-5 mt-3">
+            <span class="material-symbols-outlined text-white text-[32px]">auto_awesome</span>
+          </div>
+          <h3 class="text-white font-bold text-lg mb-3">Take the Style Quiz</h3>
+          <p class="text-white/60 text-sm leading-relaxed">
+            Answer 3 quick questions about your style, room, and colour mood. Our AI builds your unique decor profile.
+          </p>
+        </div>
+
+        <div class="relative flex flex-col items-center text-center p-8 bg-white/5 rounded-3xl border border-white/10 hover:bg-white/10 transition-colors">
+          <div class="absolute -top-4 left-1/2 -translate-x-1/2 w-8 h-8 bg-emerald-500 rounded-full flex items-center justify-center text-white text-[11px] font-black">
+            02
+          </div>
+          <div class="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center mb-5 mt-3">
+            <span class="material-symbols-outlined text-white text-[32px]">brush</span>
+          </div>
+          <h3 class="text-white font-bold text-lg mb-3">Personalise Your Piece</h3>
+          <p class="text-white/60 text-sm leading-relaxed">
+            Choose any product and customise colours, text, patterns, and materials. See changes live in the Room Visualizer.
+          </p>
+        </div>
+
+        <div class="relative flex flex-col items-center text-center p-8 bg-white/5 rounded-3xl border border-white/10 hover:bg-white/10 transition-colors">
+          <div class="absolute -top-4 left-1/2 -translate-x-1/2 w-8 h-8 bg-emerald-500 rounded-full flex items-center justify-center text-white text-[11px] font-black">
+            03
+          </div>
+          <div class="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center mb-5 mt-3">
+            <span class="material-symbols-outlined text-white text-[32px]">local_shipping</span>
+          </div>
+          <h3 class="text-white font-bold text-lg mb-3">Delivered to Your Door</h3>
+          <p class="text-white/60 text-sm leading-relaxed">
+            Place your order and our artisans handcraft your bespoke piece. Free delivery in 3-5 business days.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-12 flex flex-wrap justify-center gap-4">
+        <a
+          href="{% url 'frontend:products' %}"
+          class="border border-white/30 text-white px-8 py-4 rounded-xl font-bold hover:bg-white/10 transition-all flex items-center gap-2"
+        >
+          Browse All Products
+          <span class="material-symbols-outlined">explore</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Innovation Highlights (The Future of Living) -->
+  <section class="py-section-gap bg-surface-container-low overflow-hidden">
+    <div class="max-w-7xl mx-auto px-6 md:px-12">
+      <div class="text-center mb-20">
+        <h2 class="font-headline-lg text-headline-lg text-primary mb-4">The Future of Living</h2>
+        <p class="text-on-surface-variant max-w-xl mx-auto font-body-lg">
+          Technology that doesn't just display products, but imagines them in the context of your life.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+        <div class="space-y-12">
+          <div class="p-8 bg-white/50 backdrop-blur-sm rounded-2xl border border-white/40 whisper-shadow transition-all hover:bg-white/80">
+            <div class="w-14 h-14 bg-primary-fixed rounded-xl flex items-center justify-center text-primary mb-6">
+              <span class="material-symbols-outlined text-[32px]">view_in_ar</span>
+            </div>
+            <h3 class="font-headline-md text-primary mb-3">AR Live Preview</h3>
+            <p class="text-on-surface-variant font-body-md mb-6">
+              Eliminate the guesswork. Using advanced spatial computing, visualize your customized pieces in your exact room layout with millimeter precision.
+            </p>
+            <a href="{% url 'frontend:products' %}" class="inline-flex items-center gap-2 font-semibold text-primary dark:text-white hover:gap-4 transition-all">
+              Explore Collection <span class="material-symbols-outlined">arrow_forward</span>
+            </a>
+          </div>
+
+          <div class="p-8 bg-white/50 backdrop-blur-sm rounded-2xl border border-white/40 whisper-shadow transition-all hover:bg-white/80">
+            <div class="w-14 h-14 bg-tertiary-fixed rounded-xl flex items-center justify-center text-tertiary mb-6">
+              <span class="material-symbols-outlined text-[32px]">auto_awesome</span>
+            </div>
+            <h3 class="font-headline-md text-primary mb-3">AI-Powered Curation</h3>
+            <p class="text-on-surface-variant font-body-md mb-6">
+              Our neural design engine analyzes your aesthetic preferences and uploaded room photos to suggest the perfect balance of color, light, and form.
+            </p>
+            <a href="{% url 'frontend:ai_designer' %}" class="inline-flex items-center gap-2 font-semibold text-primary dark:text-white hover:gap-4 transition-all">
+              Try AI Designer <span class="material-symbols-outlined">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="relative">
+          <div class="relative z-10 rounded-[2rem] overflow-hidden shadow-2xl">
+            <img
+              class="w-full aspect-square object-cover"
+              alt="AR Live Mockup"
+              src="https://lh3.googleusercontent.com/aida-public/AB6AXuAdUWI5KJ4KF4r6Hvs9_iUM7iFdl7iMoOfp7AwEp2r2LU0obDfyabTUKGvDHzvoX95wtyzi860C63rwiSLaYx6e1l7aATmWRsWVipkroMswczukYslOSfNmaOdMOm-jNJTyWoG6l82m8LPFN8B_UMt58DqcLix8NsCgMnVxai0Ymw2ZII2Dw2D1ITAjXcMwDG9Qgl0z_GJlEzeQ25EcemISYglhsatl2Ss7RUj1yoQDGE-xeBiaELq4Cij7REQ0UJ5yC7L5FsThUHdf"
+            />
+            <div class="absolute inset-x-6 bottom-6 glass-panel rounded-2xl p-6 border border-white/30">
+              <div class="flex items-center gap-4 mb-4">
+                <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white">
+                  <span class="material-symbols-outlined text-[20px]">view_in_ar</span>
+                </div>
+                <div>
+                  <p class="text-[10px] uppercase tracking-widest font-bold text-on-surface-variant">AR Mode Active</p>
+                  <p class="text-sm font-semibold text-primary">Placing: Bespoke Velvet Armchair</p>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <div class="h-1 bg-primary w-full rounded-full"></div>
+                <div class="h-1 bg-stone-300 w-full rounded-full"></div>
+                <div class="h-1 bg-stone-300 w-full rounded-full"></div>
+              </div>
+            </div>
+          </div>
+          <div class="absolute -top-10 -right-10 w-40 h-40 bg-primary-fixed/30 blur-3xl -z-10"></div>
+          <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-tertiary-fixed/30 blur-3xl -z-10"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Personalization Prompt CTA Section -->
+  <section class="py-section-gap">
+    <div class="max-w-7xl mx-auto px-6 md:px-12">
+      <div class="bg-primary dark:bg-stone-900 border border-transparent dark:border-stone-800 p-12 md:p-20 rounded-[2.5rem] relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-10 shadow-2xl">
+        <div class="absolute top-0 right-0 w-1/2 h-full opacity-20 pointer-events-none">
+          <div class="absolute inset-0 bg-gradient-to-l from-emerald-400/30 to-transparent"></div>
+        </div>
+        <div class="relative z-10 max-w-xl text-center md:text-left">
+          <h2 class="font-headline-lg text-headline-lg text-white mb-6">Ready to reveal your space's potential?</h2>
+          <p class="text-white/80 font-body-lg mb-8">
+            Take our 3-minute aesthetic discovery quiz to unlock personalized collections tailored to your lifestyle.
+          </p>
+          <button
+            type="button"
+            onclick="window.kayaHomeQuiz && window.kayaHomeQuiz.open()"
+            class="bg-white dark:bg-white text-primary dark:text-stone-950 px-10 py-5 rounded-[10px] font-semibold text-body-md shadow-xl hover:scale-105 hover:bg-stone-100 dark:hover:bg-stone-200 transition-all cursor-pointer"
+          >
+            Take Aesthetic Discovery Quiz
+          </button>
+        </div>
+        <div class="relative z-10 grid grid-cols-2 gap-4">
+          <div class="w-32 h-32 md:w-40 md:h-40 rounded-2xl overflow-hidden bg-stone-200 rotate-3">
+            <img class="w-full h-full object-cover" src="https://images.unsplash.com/photo-1600121848594-d8644e57abab?auto=format&fit=crop&w=300&q=80" alt="Fabrics" />
+          </div>
+          <div class="w-32 h-32 md:w-40 md:h-40 rounded-2xl overflow-hidden bg-stone-200 -rotate-6 translate-y-8">
+            <img class="w-full h-full object-cover" src="https://images.unsplash.com/photo-1615876234886-fd9a39fda97f?auto=format&fit=crop&w=300&q=80" alt="Ceramic vase" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3-Step Aesthetic Discovery Quiz Modal -->
+  <div id="kaya-quiz-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md transition-opacity duration-300">
+    <div class="relative w-full max-w-2xl bg-white dark:bg-stone-950 rounded-[2rem] border border-stone-200 dark:border-stone-800 shadow-2xl overflow-hidden p-8 md:p-12 transition-all">
+      <button
+        type="button"
+        onclick="window.kayaHomeQuiz && window.kayaHomeQuiz.close()"
+        class="absolute top-6 right-6 p-2 rounded-full hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 transition-colors"
+      >
+        <span class="material-symbols-outlined text-[20px]">close</span>
+      </button>
+
+      <!-- Step 1: Interior Style -->
+      <div id="quiz-step-1" class="space-y-6">
+        <div>
+          <span class="inline-block px-3 py-1 mb-2 rounded-full bg-emerald-500/10 dark:bg-white/10 text-emerald-800 dark:text-white text-[10px] font-bold uppercase tracking-widest">
+            Question 1 of 3
+          </span>
+          <h3 class="text-2xl md:text-3xl font-extrabold text-primary">What's your interior style?</h3>
+          <p class="text-xs text-stone-400">Choose the aesthetic that resonates with your living philosophy.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" onclick="window.kayaHomeQuiz.selectStyle('minimalist', 'Minimal Serenity', '#1c1917', 'black')" class="group relative overflow-hidden rounded-2xl border-2 border-stone-200 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-900/60 hover:border-emerald-800 dark:hover:border-white text-left cursor-pointer transition-all">
+            <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=400&q=80" class="w-full h-28 object-cover group-hover:scale-105 transition-transform duration-500" alt="Minimalist" />
+            <div class="p-3">
+              <h4 class="font-bold text-stone-900 dark:text-stone-100 text-sm">Minimalist</h4>
+              <p class="text-[10px] text-stone-500 dark:text-stone-400">Clean lines, silent spaces</p>
+            </div>
+          </button>
+          <button type="button" onclick="window.kayaHomeQuiz.selectStyle('bohemian', 'Bohemian Spirit', '#78350f', 'oak')" class="group relative overflow-hidden rounded-2xl border-2 border-stone-200 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-900/60 hover:border-emerald-800 dark:hover:border-white text-left cursor-pointer transition-all">
+            <img src="https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?auto=format&fit=crop&w=400&q=80" class="w-full h-28 object-cover group-hover:scale-105 transition-transform duration-500" alt="Bohemian" />
+            <div class="p-3">
+              <h4 class="font-bold text-stone-900 dark:text-stone-100 text-sm">Bohemian</h4>
+              <p class="text-[10px] text-stone-500 dark:text-stone-400">Warm, earthy &amp; layered</p>
+            </div>
+          </button>
+          <button type="button" onclick="window.kayaHomeQuiz.selectStyle('japandi', 'Japandi Zen', '#a8a29e', 'none')" class="group relative overflow-hidden rounded-2xl border-2 border-stone-200 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-900/60 hover:border-emerald-800 dark:hover:border-white text-left cursor-pointer transition-all">
+            <img src="https://images.unsplash.com/photo-1615529182904-14819c35db37?auto=format&fit=crop&w=400&q=80" class="w-full h-28 object-cover group-hover:scale-105 transition-transform duration-500" alt="Japandi" />
+            <div class="p-3">
+              <h4 class="font-bold text-stone-900 dark:text-stone-100 text-sm">Japandi</h4>
+              <p class="text-[10px] text-stone-500 dark:text-stone-400">Nordic-Japanese harmony</p>
+            </div>
+          </button>
+          <button type="button" onclick="window.kayaHomeQuiz.selectStyle('luxe', 'Modern Luxury', '#d4af37', 'gold')" class="group relative overflow-hidden rounded-2xl border-2 border-stone-200 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-900/60 hover:border-emerald-800 dark:hover:border-white text-left cursor-pointer transition-all">
+            <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=400&q=80" class="w-full h-28 object-cover brightness-75 group-hover:scale-105 transition-transform duration-500" alt="Modern Luxury" />
+            <div class="p-3">
+              <h4 class="font-bold text-stone-900 dark:text-stone-100 text-sm">Modern Luxury</h4>
+              <p class="text-[10px] text-stone-500 dark:text-stone-400">Gold, drama &amp; bespoke</p>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Primary Room -->
+      <div id="quiz-step-2" class="hidden space-y-6">
+        <div>
+          <span class="inline-block px-3 py-1 mb-2 rounded-full bg-emerald-500/10 dark:bg-white/10 text-emerald-800 dark:text-white text-[10px] font-bold uppercase tracking-widest">
+            Question 2 of 3
+          </span>
+          <h3 class="text-2xl md:text-3xl font-extrabold text-primary">Your primary room?</h3>
+          <p class="text-xs text-stone-400">Where will this curated piece hang?</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" onclick="window.kayaHomeQuiz.selectRoom('living')" class="text-left p-4 rounded-2xl border-2 border-stone-200 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-900/60 hover:border-emerald-800 dark:hover:border-white text-stone-900 dark:text-stone-100 flex items-center gap-3.5 group cursor-pointer transition-all">
+            <span class="material-symbols-outlined text-2xl text-emerald-800 dark:text-white group-hover:scale-110 transition-transform">chair</span>
+            <div>
+              <h4 class="font-bold text-sm">Living Room</h4>
+              <p class="text-[10px] text-stone-500 dark:text-stone-400">Above sofas &amp; fireplaces</p>
+            </div>
+          </button>
+          <button type="button" onclick="window.kayaHomeQuiz.selectRoom('bedroom')" class="text-left p-4 rounded-2xl border-2 border-stone-200 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-900/60 hover:border-emerald-800 dark:hover:border-white text-stone-900 dark:text-stone-100 flex items-center gap-3.5 group cursor-pointer transition-all">
+            <span class="material-symbols-outlined text-2xl text-emerald-800 dark:text-white group-hover:scale-110 transition-transform">bed</span>
+            <div>
+              <h4 class="font-bold text-sm">Bedroom</h4>
+              <p class="text-[10px] text-stone-500 dark:text-stone-400">Sanctuary wall art</p>
+            </div>
+          </button>
+          <button type="button" onclick="window.kayaHomeQuiz.selectRoom('office')" class="text-left p-4 rounded-2xl border-2 border-stone-200 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-900/60 hover:border-emerald-800 dark:hover:border-white text-stone-900 dark:text-stone-100 flex items-center gap-3.5 group cursor-pointer transition-all">
+            <span class="material-symbols-outlined text-2xl text-emerald-800 dark:text-white group-hover:scale-110 transition-transform">laptop_mac</span>
+            <div>
+              <h4 class="font-bold text-sm">Study / Office</h4>
+              <p class="text-[10px] text-stone-500 dark:text-stone-400">Creative inspiration</p>
+            </div>
+          </button>
+          <button type="button" onclick="window.kayaHomeQuiz.selectRoom('dining')" class="text-left p-4 rounded-2xl border-2 border-stone-200 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-900/60 hover:border-emerald-800 dark:hover:border-white text-stone-900 dark:text-stone-100 flex items-center gap-3.5 group cursor-pointer transition-all">
+            <span class="material-symbols-outlined text-2xl text-emerald-800 dark:text-white group-hover:scale-110 transition-transform">restaurant</span>
+            <div>
+              <h4 class="font-bold text-sm">Dining Room</h4>
+              <p class="text-[10px] text-stone-500 dark:text-stone-400">Elegant gathering space</p>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 3: Color Mood -->
+      <div id="quiz-step-3" class="hidden space-y-6">
+        <div>
+          <span class="inline-block px-3 py-1 mb-2 rounded-full bg-emerald-500/10 dark:bg-white/10 text-emerald-800 dark:text-white text-[10px] font-bold uppercase tracking-widest">
+            Question 3 of 3
+          </span>
+          <h3 class="text-2xl md:text-3xl font-extrabold text-primary">Color mood?</h3>
+          <p class="text-xs text-stone-400">Select the palette that best describes your emotional energy.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" onclick="window.kayaHomeQuiz.selectColor('#78350f', 'Earth Tones')" class="text-left p-4 rounded-2xl border-2 border-stone-200 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-900/60 hover:border-emerald-800 dark:hover:border-white text-stone-900 dark:text-stone-100 flex items-center gap-4 group cursor-pointer transition-all">
+            <div class="flex -space-x-1.5 flex-shrink-0">
+              <span class="w-5 h-5 rounded-full border-2 border-white dark:border-stone-900 bg-[#78350f]"></span>
+              <span class="w-5 h-5 rounded-full border-2 border-white dark:border-stone-900 bg-[#a16207]"></span>
+              <span class="w-5 h-5 rounded-full border-2 border-white dark:border-stone-900 bg-[#d97706]"></span>
+            </div>
+            <div>
+              <h4 class="font-bold text-sm">Earth Tones</h4>
+              <p class="text-[10px] text-stone-500 dark:text-stone-400">Amber, ochre &amp; terracotta</p>
+            </div>
+          </button>
+          <button type="button" onclick="window.kayaHomeQuiz.selectColor('#1c1917', 'Monochrome')" class="text-left p-4 rounded-2xl border-2 border-stone-200 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-900/60 hover:border-emerald-800 dark:hover:border-white text-stone-900 dark:text-stone-100 flex items-center gap-4 group cursor-pointer transition-all">
+            <div class="flex -space-x-1.5 flex-shrink-0">
+              <span class="w-5 h-5 rounded-full border-2 border-white dark:border-stone-900 bg-[#1c1917]"></span>
+              <span class="w-5 h-5 rounded-full border-2 border-white dark:border-stone-900 bg-[#78716c]"></span>
+              <span class="w-5 h-5 rounded-full border-2 border-white dark:border-stone-900 bg-[#e7e5e4]"></span>
+            </div>
+            <div>
+              <h4 class="font-bold text-sm">Monochrome</h4>
+              <p class="text-[10px] text-stone-500 dark:text-stone-400">Timeless black &amp; white</p>
+            </div>
+          </button>
+          <button type="button" onclick="window.kayaHomeQuiz.selectColor('#7c3aed', 'Bold & Vibrant')" class="text-left p-4 rounded-2xl border-2 border-stone-200 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-900/60 hover:border-emerald-800 dark:hover:border-white text-stone-900 dark:text-stone-100 flex items-center gap-4 group cursor-pointer transition-all">
+            <div class="flex -space-x-1.5 flex-shrink-0">
+              <span class="w-5 h-5 rounded-full border-2 border-white dark:border-stone-900 bg-[#7c3aed]"></span>
+              <span class="w-5 h-5 rounded-full border-2 border-white dark:border-stone-900 bg-[#0ea5e9]"></span>
+              <span class="w-5 h-5 rounded-full border-2 border-white dark:border-stone-900 bg-[#f43f5e]"></span>
+            </div>
+            <div>
+              <h4 class="font-bold text-sm">Bold &amp; Vibrant</h4>
+              <p class="text-[10px] text-stone-500 dark:text-stone-400">Electric &amp; expressive</p>
+            </div>
+          </button>
+          <button type="button" onclick="window.kayaHomeQuiz.selectColor('#fef3c7', 'Pastels')" class="text-left p-4 rounded-2xl border-2 border-stone-200 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-900/60 hover:border-emerald-800 dark:hover:border-white text-stone-900 dark:text-stone-100 flex items-center gap-4 group cursor-pointer transition-all">
+            <div class="flex -space-x-1.5 flex-shrink-0">
+              <span class="w-5 h-5 rounded-full border-2 border-white dark:border-stone-900 bg-[#fef3c7]"></span>
+              <span class="w-5 h-5 rounded-full border-2 border-white dark:border-stone-900 bg-[#fbcfe8]"></span>
+              <span class="w-5 h-5 rounded-full border-2 border-white dark:border-stone-900 bg-[#a7f3d0]"></span>
+            </div>
+            <div>
+              <h4 class="font-bold text-sm">Pastels</h4>
+              <p class="text-[10px] text-stone-500 dark:text-stone-400">Soft, dreamy &amp; airy</p>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 4: Neural Analysis Progress Bar -->
+      <div id="quiz-step-4" class="hidden text-center py-10 space-y-6">
+        <div class="relative w-24 h-24 mx-auto flex items-center justify-center bg-emerald-500/10 dark:bg-white/10 text-emerald-800 dark:text-white rounded-full">
+          <span class="material-symbols-outlined text-[42px] animate-spin">schema</span>
+          <div class="absolute inset-0 border-[3px] border-emerald-500/30 dark:border-white/30 rounded-full scale-110 animate-ping opacity-25"></div>
+        </div>
+        <div class="space-y-2">
+          <h4 class="text-xl font-bold text-primary">Running KaYa Curation AI...</h4>
+          <p class="text-xs text-stone-400">Matching your aesthetic profile to our collection...</p>
+        </div>
+        <div class="w-full bg-stone-200 dark:bg-stone-800 h-2 rounded-full overflow-hidden max-w-xs mx-auto">
+          <div id="quiz-progress-bar" class="bg-emerald-950 dark:bg-white h-full transition-all duration-100" style="width: 0%;"></div>
+        </div>
+        <div id="quiz-progress-text" class="text-xs font-bold text-emerald-950 dark:text-white">0% ANALYZED</div>
+      </div>
+
+      <!-- Step 5: Curated Results -->
+      <div id="quiz-step-5" class="hidden space-y-6">
+        <div class="text-center space-y-2">
+          <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/10 dark:bg-white/10 text-emerald-800 dark:text-white text-[10px] font-bold uppercase tracking-widest">
+            Your KaYa Profile
+          </span>
+          <h3 id="quiz-result-title" class="text-2xl md:text-3xl font-extrabold text-primary">Modern Sanctuary</h3>
+          <p class="text-xs text-stone-400">Based on your selections, here's your perfect curation:</p>
+        </div>
+
+        <div class="bg-stone-50 dark:bg-stone-900 rounded-2xl p-5 border border-stone-100 dark:border-stone-800">
+          <div class="flex flex-col sm:flex-row items-center gap-5 bg-white dark:bg-stone-950 p-4 rounded-xl border border-stone-100 dark:border-stone-900 whisper-shadow">
+            <img id="quiz-result-img" class="w-20 h-20 rounded-xl object-cover" src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=200&q=80" alt="Recommended" />
+            <div class="flex-1 text-center sm:text-left">
+              <h5 id="quiz-rec-name" class="font-bold text-primary">Custom Canvas Wall Art</h5>
+              <p id="quiz-rec-desc" class="text-xs text-stone-400 mt-1">Archival cotton rag canvas with bespoke mineral pigments.</p>
+            </div>
+            <a
+              id="quiz-customize-link"
+              href="#"
+              class="bg-emerald-950 dark:bg-white text-white dark:text-stone-950 px-5 py-3 rounded-xl text-xs font-bold hover:bg-emerald-900 dark:hover:bg-stone-200 transition-colors flex items-center gap-1.5 whitespace-nowrap shadow-md"
+            >
+              Customize
+              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="flex justify-center">
+          <button type="button" onclick="window.kayaHomeQuiz.reset()" class="text-xs text-stone-400 hover:text-emerald-800 dark:hover:text-white underline font-semibold transition-colors">
+            Retake Discovery Quiz
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Products dataset passed from Django view
+  const ALL_PRODUCTS = {{ products_json|safe }};
+
+  // 1. Hero Slideshow Auto-Rotation (5000ms)
+  (function initHeroSlider() {
+    const slides = document.querySelectorAll('.hero-slide');
+    if (!slides.length) return;
+    let idx = 0;
+    setInterval(() => {
+      slides[idx].classList.remove('opacity-100', 'zoom-active');
+      slides[idx].classList.add('opacity-0', 'scale-100');
+      idx = (idx + 1) % slides.length;
+      slides[idx].classList.remove('opacity-0', 'scale-100');
+      slides[idx].classList.add('opacity-100', 'zoom-active');
+    }, 5000);
+  })();
+
+  // 2. Showcase Window Flipboard (4000ms)
+  (function initShowcaseWindow() {
+    const slides = document.querySelectorAll('.showcase-slide');
+    const titleEl = document.getElementById('showcase-title');
+    const indexEl = document.getElementById('showcase-index');
+    if (!slides.length) return;
+
+    const showcaseData = [
+      { index: '01', title: 'Artisan Ceramic Lamp' },
+      { index: '02', title: 'Custom Abstract Plaster Art' },
+      { index: '03', title: 'Bespoke Solid Oak Styling Tray' }
+    ];
+
+    let idx = 0;
+    setInterval(() => {
+      slides[idx].classList.remove('opacity-100', 'scale-100');
+      slides[idx].classList.add('opacity-0', 'scale-95');
+      idx = (idx + 1) % slides.length;
+      slides[idx].classList.remove('opacity-0', 'scale-95');
+      slides[idx].classList.add('opacity-100', 'scale-100');
+
+      if (titleEl) titleEl.textContent = showcaseData[idx].title;
+      if (indexEl) indexEl.textContent = 'NO. ' + showcaseData[idx].index;
+    }, 4000);
+  })();
+
+  // 3. Products Section Background Slideshow (7000ms)
+  (function initProdBgSlider() {
+    const slides = document.querySelectorAll('.prod-bg-slide');
+    if (!slides.length) return;
+    let idx = 0;
+    setInterval(() => {
+      slides[idx].classList.remove('opacity-100');
+      slides[idx].classList.add('opacity-0');
+      idx = (idx + 1) % slides.length;
+      slides[idx].classList.remove('opacity-0');
+      slides[idx].classList.add('opacity-100');
+    }, 7000);
+  })();
+
+  // 4. Aesthetic Discovery Quiz Controller
+  window.kayaHomeQuiz = (function () {
+    let style = 'minimalist';
+    let styleColor = '#1c1917';
+    let styleFrame = 'black';
+    let profileName = 'Modern Sanctuary';
+    let room = 'living';
+    let color = '#064e3b';
+
+    const roomImgs = {
+      living: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=200&q=80',
+      bedroom: 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=200&q=80',
+      office: 'https://images.unsplash.com/photo-1618219908412-a29a1bb7b86e?auto=format&fit=crop&w=200&q=80',
+      dining: 'https://images.unsplash.com/photo-1617806118233-18e1db207f62?auto=format&fit=crop&w=200&q=80'
+    };
+
+    function showStep(stepNum) {
+      [1, 2, 3, 4, 5].forEach((s) => {
+        const el = document.getElementById('quiz-step-' + s);
+        if (el) el.classList.add('hidden');
+      });
+      const current = document.getElementById('quiz-step-' + stepNum);
+      if (current) current.classList.remove('hidden');
+    }
+
+    return {
+      open: function () {
+        const modal = document.getElementById('kaya-quiz-modal');
+        if (modal) modal.classList.remove('hidden');
+        showStep(1);
+      },
+      close: function () {
+        const modal = document.getElementById('kaya-quiz-modal');
+        if (modal) modal.classList.add('hidden');
+      },
+      selectStyle: function (s, name, clr, frm) {
+        style = s;
+        profileName = name;
+        styleColor = clr;
+        styleFrame = frm;
+        showStep(2);
+      },
+      selectRoom: function (r) {
+        room = r;
+        showStep(3);
+      },
+      selectColor: function (clr, mood) {
+        color = clr;
+        const combinedProfile = mood + ' × ' + profileName;
+        profileName = combinedProfile;
+        showStep(4);
+
+        // Progress animation
+        let p = 0;
+        const bar = document.getElementById('quiz-progress-bar');
+        const txt = document.getElementById('quiz-progress-text');
+        const iv = setInterval(() => {
+          p += 4;
+          if (bar) bar.style.width = p + '%';
+          if (txt) txt.textContent = p + '% ANALYZED';
+          if (p >= 100) {
+            clearInterval(iv);
+            setTimeout(() => {
+              // Curated product
+              const styleIdx = { minimalist: 0, bohemian: 1, japandi: 2, luxe: 0 };
+              const recProd = ALL_PRODUCTS[styleIdx[style] || 0] || ALL_PRODUCTS[0] || {
+                id: '1',
+                name: 'Bespoke Wall Frame',
+                description: 'Premium handcrafted mounting.'
+              };
+
+              const titleEl = document.getElementById('quiz-result-title');
+              const recNameEl = document.getElementById('quiz-rec-name');
+              const recDescEl = document.getElementById('quiz-rec-desc');
+              const recImgEl = document.getElementById('quiz-result-img');
+              const linkEl = document.getElementById('quiz-customize-link');
+
+              if (titleEl) titleEl.textContent = combinedProfile;
+              if (recNameEl) recNameEl.textContent = recProd.name;
+              if (recDescEl) recDescEl.textContent = recProd.description;
+              if (recImgEl) recImgEl.src = roomImgs[room] || roomImgs.living;
+
+              if (linkEl) {
+                linkEl.href = '/products/' + (recProd.id || recProd._id) + '/customize/?color=' + encodeURIComponent(styleColor) + '&frame_style=' + styleFrame;
+              }
+
+              showStep(5);
+            }, 400);
+          }
+        }, 80);
+      },
+      reset: function () {
+        showStep(1);
+      }
+    };
+  })();
+
+  // Auto trigger quiz if ?trigger_quiz=true
+  {% if trigger_quiz %}
+    document.addEventListener('DOMContentLoaded', () => {
+      window.kayaHomeQuiz && window.kayaHomeQuiz.open();
+    });
+  {% endif %}
+</script>
+{% endblock %}

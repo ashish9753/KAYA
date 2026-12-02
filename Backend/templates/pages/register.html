@@ -1,0 +1,235 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Account | KaYa Bespoke Home Décor{% endblock %}
+
+{% block content %}
+<div
+  class="min-h-[80vh] flex items-center justify-center relative py-12 bg-stone-900"
+  style="background-image: url('https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=2000&q=80'); background-size: cover; background-position: center;"
+>
+  <div class="absolute inset-0 bg-black/40 backdrop-blur-[2px]"></div>
+
+  <div class="relative w-full max-w-md mx-auto px-6">
+    <div class="bg-white/10 backdrop-blur-xl p-10 rounded-3xl shadow-2xl border border-white/20">
+      <div class="text-center mb-8">
+        <h2 class="font-headline-lg text-white text-3xl mb-2">Create Account</h2>
+        <p class="text-white/80 font-body-md">Join us to start personalizing your space.</p>
+      </div>
+
+      {% if errors.general %}
+        <div class="mb-4 p-3 bg-rose-500/20 border border-rose-500/30 rounded-xl text-rose-300 text-xs font-semibold">
+          {{ errors.general }}
+        </div>
+      {% endif %}
+
+      <form method="POST" id="registerForm" class="space-y-5">
+        {% csrf_token %}
+
+        <div>
+          <label class="block font-label-sm text-white/90 mb-2 uppercase tracking-widest text-xs">
+            Full Name
+          </label>
+          <input
+            type="text"
+            id="registerName"
+            name="name"
+            value="{{ name }}"
+            class="w-full bg-white/20 border {% if errors.name %}border-rose-400{% else %}border-white/10{% endif %} px-5 py-3 rounded-xl focus:outline-none focus:border-white/50 focus:ring-1 focus:ring-white/50 transition-colors text-white placeholder-white/50"
+            placeholder="Enter your full name"
+            required
+            autofocus
+          />
+          {% if errors.name %}
+            <span class="text-xs text-rose-300 mt-1 block font-semibold">{{ errors.name }}</span>
+          {% endif %}
+        </div>
+
+        <div>
+          <label class="block font-label-sm text-white/90 mb-2 uppercase tracking-widest text-xs">
+            Email Address
+          </label>
+          <input
+            type="email"
+            id="registerEmail"
+            name="email"
+            value="{{ email }}"
+            class="w-full bg-white/20 border {% if errors.email %}border-rose-400{% else %}border-white/10{% endif %} px-5 py-3 rounded-xl focus:outline-none focus:border-white/50 focus:ring-1 focus:ring-white/50 transition-colors text-white placeholder-white/50"
+            placeholder="Enter your email"
+            required
+          />
+          {% if errors.email %}
+            <span class="text-xs text-rose-300 mt-1 block font-semibold">{{ errors.email }}</span>
+          {% endif %}
+        </div>
+
+        <div>
+          <label class="block font-label-sm text-white/90 mb-2 uppercase tracking-widest text-xs">
+            Password
+          </label>
+          <div class="relative">
+            <input
+              type="password"
+              id="registerPassword"
+              name="password"
+              class="w-full bg-white/20 border {% if errors.password %}border-rose-400{% else %}border-white/10{% endif %} pl-5 pr-12 py-3 rounded-xl focus:outline-none focus:border-white/50 focus:ring-1 focus:ring-white/50 transition-colors text-white placeholder-white/50"
+              placeholder="Create a strong password"
+              required
+            />
+            <button
+              type="button"
+              id="btnToggleRegPw"
+              class="absolute right-4 top-1/2 -translate-y-1/2 text-white/60 hover:text-white transition-colors flex items-center justify-center cursor-pointer"
+            >
+              <span id="regPwEyeIcon" class="material-symbols-outlined text-[20px]">visibility</span>
+            </button>
+          </div>
+          {% if errors.password %}
+            <span class="text-xs text-rose-300 mt-1 block font-semibold">{{ errors.password }}</span>
+          {% endif %}
+
+          <!-- Live password strength checker -->
+          <div id="pwRulesContainer" class="hidden mt-3 space-y-1.5">
+            <p class="text-xs text-white/60 uppercase tracking-widest mb-2">Password must contain:</p>
+            <div id="rule-length" class="flex items-center gap-2">
+              <span class="rule-icon material-symbols-outlined text-[16px] text-white/30">radio_button_unchecked</span>
+              <span class="rule-label text-xs text-white/50">At least 8 characters</span>
+            </div>
+            <div id="rule-upper" class="flex items-center gap-2">
+              <span class="rule-icon material-symbols-outlined text-[16px] text-white/30">radio_button_unchecked</span>
+              <span class="rule-label text-xs text-white/50">One uppercase letter (A–Z)</span>
+            </div>
+            <div id="rule-lower" class="flex items-center gap-2">
+              <span class="rule-icon material-symbols-outlined text-[16px] text-white/30">radio_button_unchecked</span>
+              <span class="rule-label text-xs text-white/50">One lowercase letter (a–z)</span>
+            </div>
+            <div id="rule-number" class="flex items-center gap-2">
+              <span class="rule-icon material-symbols-outlined text-[16px] text-white/30">radio_button_unchecked</span>
+              <span class="rule-label text-xs text-white/50">One number (0–9)</span>
+            </div>
+            <div id="rule-symbol" class="flex items-center gap-2">
+              <span class="rule-icon material-symbols-outlined text-[16px] text-white/30">radio_button_unchecked</span>
+              <span class="rule-label text-xs text-white/50">One special character (!@#$…)</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-label-sm text-white/90 mb-2 uppercase tracking-widest text-xs">
+            Confirm Password
+          </label>
+          <div class="relative">
+            <input
+              type="password"
+              id="registerConfirmPassword"
+              name="password_confirmation"
+              class="w-full bg-white/20 border {% if errors.password_confirmation %}border-rose-400{% else %}border-white/10{% endif %} pl-5 pr-12 py-3 rounded-xl focus:outline-none focus:border-white/50 focus:ring-1 focus:ring-white/50 transition-colors text-white placeholder-white/50"
+              placeholder="Confirm your password"
+              required
+            />
+            <button
+              type="button"
+              id="btnToggleRegConfirmPw"
+              class="absolute right-4 top-1/2 -translate-y-1/2 text-white/60 hover:text-white transition-colors flex items-center justify-center cursor-pointer"
+            >
+              <span id="regConfirmPwEyeIcon" class="material-symbols-outlined text-[20px]">visibility</span>
+            </button>
+          </div>
+          {% if errors.password_confirmation %}
+            <span class="text-xs text-rose-300 mt-1 block font-semibold">{{ errors.password_confirmation }}</span>
+          {% endif %}
+        </div>
+
+        <button
+          type="submit"
+          id="btnRegisterSubmit"
+          class="w-full bg-emerald-900 text-white px-6 py-4 rounded-xl font-semibold hover:bg-emerald-800 shadow-[0_0_20px_rgba(6,78,59,0.4)] transition-all flex justify-center items-center gap-2 mt-4 cursor-pointer disabled:opacity-50"
+        >
+          <span>Create Account</span>
+          <span class="material-symbols-outlined text-[20px]">person_add</span>
+        </button>
+      </form>
+
+      <p class="text-center mt-8 text-white/80 text-sm">
+        Already have an account?
+        <a href="{% url 'frontend:login' %}" class="text-white font-semibold hover:text-emerald-300 transition-colors">
+          Sign in here
+        </a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const pwInput = document.getElementById('registerPassword');
+    const confirmInput = document.getElementById('registerConfirmPassword');
+    const rulesContainer = document.getElementById('pwRulesContainer');
+
+    const btnTogglePw = document.getElementById('btnToggleRegPw');
+    const eyeIcon = document.getElementById('regPwEyeIcon');
+    const btnToggleConfirm = document.getElementById('btnToggleRegConfirmPw');
+    const confirmEyeIcon = document.getElementById('regConfirmPwEyeIcon');
+
+    if (btnTogglePw && pwInput) {
+      btnTogglePw.addEventListener('click', function () {
+        const isPw = pwInput.type === 'password';
+        pwInput.type = isPw ? 'text' : 'password';
+        if (eyeIcon) eyeIcon.textContent = isPw ? 'visibility_off' : 'visibility';
+      });
+    }
+
+    if (btnToggleConfirm && confirmInput) {
+      btnToggleConfirm.addEventListener('click', function () {
+        const isPw = confirmInput.type === 'password';
+        confirmInput.type = isPw ? 'text' : 'password';
+        if (confirmEyeIcon) confirmEyeIcon.textContent = isPw ? 'visibility_off' : 'visibility';
+      });
+    }
+
+    // Live password strength
+    function updateRule(elementId, passed) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const icon = el.querySelector('.rule-icon');
+      const label = el.querySelector('.rule-label');
+
+      if (passed) {
+        if (icon) {
+          icon.className = 'rule-icon material-symbols-outlined text-[16px] text-emerald-400';
+          icon.textContent = 'check_circle';
+        }
+        if (label) {
+          label.className = 'rule-label text-xs text-emerald-300';
+        }
+      } else {
+        if (icon) {
+          icon.className = 'rule-icon material-symbols-outlined text-[16px] text-white/30';
+          icon.textContent = 'radio_button_unchecked';
+        }
+        if (label) {
+          label.className = 'rule-label text-xs text-white/50';
+        }
+      }
+    }
+
+    if (pwInput) {
+      pwInput.addEventListener('input', function () {
+        const val = pwInput.value;
+        if (val.length > 0) {
+          if (rulesContainer) rulesContainer.classList.remove('hidden');
+          updateRule('rule-length', val.length >= 8);
+          updateRule('rule-upper', /[A-Z]/.test(val));
+          updateRule('rule-lower', /[a-z]/.test(val));
+          updateRule('rule-number', /[0-9]/.test(val));
+          updateRule('rule-symbol', /[^A-Za-z0-9]/.test(val));
+        } else {
+          if (rulesContainer) rulesContainer.classList.add('hidden');
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}
